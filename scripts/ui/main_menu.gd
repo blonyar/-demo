@@ -8,30 +8,24 @@ signal quit_requested
 
 
 @onready var main_panel: Panel = $Panel
-@onready var level_select_panel: Panel = $LevelSelectPanel
-@onready var tutorial_panel: Panel = $TutorialPanel
+@onready var hub_map_panel: Panel = $HubMapPanel
+@onready var hub_info_label: Label = $HubMapPanel/HubMapFrame/HubInfoLabel
+@onready var hub_back_button: Button = $HubMapPanel/HubMapFrame/HubBackButton
+@onready var stage_day01_button: Button = $HubMapPanel/HubMapFrame/HubMapCanvas/StageDay01Button
+@onready var stage_night01_button: Button = $HubMapPanel/HubMapFrame/HubMapCanvas/StageNight01Button
+@onready var stage_day02_button: Button = $HubMapPanel/HubMapFrame/HubMapCanvas/StageDay02Button
+@onready var stage_night02_button: Button = $HubMapPanel/HubMapFrame/HubMapCanvas/StageNight02Button
+@onready var tutorial_map_button: Button = $HubMapPanel/HubMapFrame/HubMapCanvas/TutorialMapButton
 @onready var start_button: Button = $Panel/VBoxContainer/StartButton
 @onready var continue_button: Button = $Panel/VBoxContainer/ContinueButton
 @onready var tutorial_demo_button: Button = $Panel/VBoxContainer/TutorialDemoButton
 @onready var settings_button: Button = $Panel/VBoxContainer/SettingsButton
-@onready var start_day_button: Button = $LevelSelectPanel/VBoxContainer/StartDayButton
-@onready var start_night_button: Button = $LevelSelectPanel/VBoxContainer/StartNightButton
-@onready var start_day_two_button: Button = $LevelSelectPanel/VBoxContainer/StartDayTwoButton
-@onready var start_night_two_button: Button = $LevelSelectPanel/VBoxContainer/StartNightTwoButton
-@onready var back_to_main_button: Button = $LevelSelectPanel/VBoxContainer/BackToMainButton
-@onready var tutorial_list: VBoxContainer = $TutorialPanel/VBoxContainer/TutorialList
-@onready var tutorial_template_button: Button = $TutorialPanel/VBoxContainer/TutorialList/TutorialTemplateButton
-@onready var tutorial_back_button: Button = $TutorialPanel/VBoxContainer/TutorialBackButton
 @onready var quit_button: Button = $Panel/VBoxContainer/QuitButton
 @onready var status_label: Label = $Panel/VBoxContainer/StatusLabel
-@onready var level_status_label: Label = $LevelSelectPanel/VBoxContainer/LevelStatusLabel
-@onready var level_preview_label: Label = $LevelSelectPanel/VBoxContainer/LevelPreviewLabel
-@onready var tutorial_status_label: Label = $TutorialPanel/VBoxContainer/TutorialStatusLabel
 
 var last_selected_encounter_id: String = ""
 var _tutorial_loader: ConfigLoader
 var _tutorial_entries: Array[Dictionary] = []
-var _tutorial_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -41,33 +35,29 @@ func _ready() -> void:
 	continue_button.pressed.connect(_on_continue_pressed)
 	tutorial_demo_button.pressed.connect(_on_tutorial_demo_pressed)
 	settings_button.pressed.connect(_on_settings_pressed)
-	start_day_button.pressed.connect(func() -> void: emit_signal("start_requested", "encounter_day_01"))
-	start_night_button.pressed.connect(func() -> void: emit_signal("start_requested", "encounter_night_01"))
-	start_day_two_button.pressed.connect(func() -> void: emit_signal("start_requested", "encounter_day_02"))
-	start_night_two_button.pressed.connect(func() -> void: emit_signal("start_requested", "encounter_night_02"))
-	_bind_level_preview(start_day_button, "encounter_day_01")
-	_bind_level_preview(start_night_button, "encounter_night_01")
-	_bind_level_preview(start_day_two_button, "encounter_day_02")
-	_bind_level_preview(start_night_two_button, "encounter_night_02")
-	back_to_main_button.pressed.connect(_show_main_panel)
-	tutorial_back_button.pressed.connect(_show_main_panel)
+	stage_day01_button.pressed.connect(func() -> void: emit_signal("start_requested", "encounter_day_01"))
+	stage_night01_button.pressed.connect(func() -> void: emit_signal("start_requested", "encounter_night_01"))
+	stage_day02_button.pressed.connect(func() -> void: emit_signal("start_requested", "encounter_day_02"))
+	stage_night02_button.pressed.connect(func() -> void: emit_signal("start_requested", "encounter_night_02"))
+	tutorial_map_button.pressed.connect(_start_first_tutorial_demo)
+	hub_back_button.pressed.connect(_show_main_panel)
+	_bind_hub_entry(stage_day01_button, "encounter_day_01")
+	_bind_hub_entry(stage_night01_button, "encounter_night_01")
+	_bind_hub_entry(stage_day02_button, "encounter_day_02")
+	_bind_hub_entry(stage_night02_button, "encounter_night_02")
+	tutorial_map_button.mouse_entered.connect(func() -> void: _show_tutorial_preview())
+	tutorial_map_button.focus_entered.connect(func() -> void: _show_tutorial_preview())
 	quit_button.pressed.connect(func() -> void: emit_signal("quit_requested"))
 	status_label.text = ""
-	level_status_label.text = ""
-	tutorial_status_label.text = ""
 	_load_tutorial_entries()
-	_rebuild_tutorial_buttons()
 	_apply_localized_texts()
 	_show_main_panel()
 
 
 func _on_start_pressed() -> void:
 	status_label.text = ""
-	level_status_label.text = ""
-	main_panel.visible = false
-	level_select_panel.visible = true
-	_show_level_preview("encounter_day_01")
-	RuntimeLog.write_log("menu", "open level select")
+	_show_hub_map("encounter_day_01")
+	RuntimeLog.write_log("menu", "open hub map")
 
 
 func _on_continue_pressed() -> void:
@@ -86,17 +76,14 @@ func _on_settings_pressed() -> void:
 
 func _on_tutorial_demo_pressed() -> void:
 	status_label.text = ""
-	level_status_label.text = ""
-	tutorial_status_label.text = ""
-	main_panel.visible = false
-	level_select_panel.visible = false
-	tutorial_panel.visible = true
-	RuntimeLog.write_log("menu", "open tutorial demo panel")
+	_show_hub_map("")
+	_show_tutorial_preview()
+	RuntimeLog.write_log("menu", "open hub tutorial map")
 
 
 func _start_tutorial_demo_by_index(index: int) -> void:
 	if index < 0 or index >= _tutorial_entries.size():
-		tutorial_status_label.text = "教学条目缺失，请检查教程数据。"
+		set_status_message("教学条目缺失，请检查教程数据。")
 		RuntimeLog.write_log("menu", "tutorial entry missing", {"index": index})
 		return
 	var tutorial_entry: Dictionary = _tutorial_entries[index]
@@ -104,21 +91,16 @@ func _start_tutorial_demo_by_index(index: int) -> void:
 
 
 func _start_tutorial_demo(tutorial_entry: Dictionary) -> void:
-	tutorial_status_label.text = ""
+	status_label.text = ""
 	main_panel.visible = false
-	level_select_panel.visible = false
-	tutorial_panel.visible = false
 	RuntimeLog.write_log("menu", "open official tutorial demo", {"tutorial_id": str(tutorial_entry.get("id", "")), "encounter_id": str(tutorial_entry.get("encounter_id", "")), "script_name": str(tutorial_entry.get("script_name", ""))})
 	emit_signal("tutorial_demo_requested", str(tutorial_entry.get("id", "")))
 
 
 func _show_main_panel() -> void:
 	main_panel.visible = true
-	level_select_panel.visible = false
-	tutorial_panel.visible = false
-	level_status_label.text = ""
-	tutorial_status_label.text = ""
-	level_preview_label.text = ""
+	hub_map_panel.visible = false
+	hub_info_label.text = ""
 	RuntimeLog.write_log("menu", "show main panel")
 
 
@@ -135,37 +117,8 @@ func _load_tutorial_entries() -> void:
 		_tutorial_entries.append(tutorial_entry)
 
 
-func _rebuild_tutorial_buttons() -> void:
-	for button in _tutorial_buttons:
-		if is_instance_valid(button):
-			button.queue_free()
-	_tutorial_buttons.clear()
-	if tutorial_template_button != null:
-		tutorial_template_button.visible = false
-	for i in range(_tutorial_entries.size()):
-		var tutorial_entry: Dictionary = _tutorial_entries[i]
-		var button: Button = tutorial_template_button.duplicate() as Button
-		button.visible = true
-		button.text = _build_tutorial_button_text(tutorial_entry)
-		button.tooltip_text = str(tutorial_entry.get("description", ""))
-		tutorial_list.add_child(button)
-		tutorial_list.move_child(button, tutorial_list.get_child_count() - 1)
-		button.pressed.connect(func() -> void: _start_tutorial_demo_by_index(i))
-		button.mouse_entered.connect(func() -> void: _show_tutorial_description(i))
-		_tutorial_buttons.append(button)
-
-
-func _show_tutorial_description(index: int) -> void:
-	if index < 0 or index >= _tutorial_entries.size():
-		return
-	tutorial_status_label.text = _build_tutorial_description(_tutorial_entries[index])
-
-
 func set_status_message(text: String) -> void:
-	if level_select_panel.visible:
-		level_status_label.text = text
-	else:
-		status_label.text = text
+	status_label.text = text
 	if not text.is_empty():
 		RuntimeLog.write_log("menu", "status message", {"text": text})
 
@@ -181,62 +134,45 @@ func _apply_localized_texts() -> void:
 	tutorial_demo_button.text = Loc.tr_text("ui.menu_tutorial_demo")
 	settings_button.text = Loc.tr_text("ui.menu_settings")
 	quit_button.text = Loc.tr_text("ui.menu_quit")
-	start_day_button.text = Loc.tr_text("ui.day_01")
-	start_night_button.text = Loc.tr_text("ui.night_01")
-	start_day_two_button.text = Loc.tr_text("ui.day_02")
-	start_night_two_button.text = Loc.tr_text("ui.night_02")
-	back_to_main_button.text = Loc.tr_text("ui.menu_back")
-	$LevelSelectPanel/VBoxContainer/LevelTitleLabel.text = Loc.tr_text("ui.menu_level_select")
-	$LevelSelectPanel/VBoxContainer/LevelHintLabel.text = Loc.tr_text("ui.menu_level_hint")
-	if level_select_panel.visible:
-		_show_level_preview("encounter_day_01")
-	for i in range(_tutorial_buttons.size()):
-		if i < _tutorial_entries.size() and is_instance_valid(_tutorial_buttons[i]):
-			_tutorial_buttons[i].text = _build_tutorial_button_text(_tutorial_entries[i])
-			_tutorial_buttons[i].tooltip_text = str(_tutorial_entries[i].get("description", ""))
-	tutorial_back_button.text = Loc.tr_text("ui.menu_back")
-	$TutorialPanel/VBoxContainer/TutorialTitleLabel.text = Loc.tr_text("ui.menu_tutorial_title")
-	$TutorialPanel/VBoxContainer/TutorialHintLabel.text = Loc.tr_text("ui.menu_tutorial_hint")
-	if not _tutorial_entries.is_empty():
-		_show_tutorial_description(0)
+	$HubMapPanel/HubMapFrame/HubTitleLabel.text = "行动地图"
+	$HubMapPanel/HubMapFrame/HubHintLabel.text = "在地图上点位进入关卡或教学。先做白天，再做夜晚。"
+	stage_day01_button.text = Loc.tr_text("ui.day_01")
+	stage_night01_button.text = Loc.tr_text("ui.night_01")
+	stage_day02_button.text = Loc.tr_text("ui.day_02")
+	stage_night02_button.text = Loc.tr_text("ui.night_02")
+	tutorial_map_button.text = Loc.tr_text("ui.menu_tutorial_demo")
+	hub_back_button.text = Loc.tr_text("ui.menu_back")
 
 
-func _build_tutorial_button_text(tutorial_entry: Dictionary) -> String:
-	var title: String = str(tutorial_entry.get("title", Loc.tr_text("ui.menu_tutorial_demo")))
-	var difficulty: String = str(tutorial_entry.get("difficulty", "beginner"))
-	var duration_text: String = str(tutorial_entry.get("duration_estimate", ""))
-	if duration_text.is_empty():
-		return "%s [%s]" % [title, difficulty]
-	return "%s [%s · %s]" % [title, difficulty, duration_text]
+func _show_hub_map(default_preview_id: String) -> void:
+	main_panel.visible = false
+	hub_map_panel.visible = true
+	if default_preview_id.is_empty():
+		hub_info_label.text = "把鼠标移到地图点位上查看目标，直接点击进入。"
+	else:
+		_show_hub_preview(default_preview_id)
 
 
-func _build_tutorial_description(tutorial_entry: Dictionary) -> String:
-	var lines: Array[String] = []
-	lines.append(str(tutorial_entry.get("description", "")))
-	lines.append("分类：%s" % str(tutorial_entry.get("category", "mechanic")))
-	lines.append("难度：%s" % str(tutorial_entry.get("difficulty", "beginner")))
-	lines.append("预计时长：%s" % str(tutorial_entry.get("duration_estimate", "1-2分钟")))
-	var concepts: Array = tutorial_entry.get("key_concepts", [])
-	if not concepts.is_empty():
-		lines.append("关键概念：%s" % " / ".join(PackedStringArray(concepts)))
-	var prerequisites: Array = tutorial_entry.get("prerequisites", [])
-	if not prerequisites.is_empty():
-		lines.append("前置教程：%s" % " / ".join(PackedStringArray(prerequisites)))
-	return "\n".join(lines)
+func _bind_hub_entry(button: Button, encounter_id: String) -> void:
+	button.mouse_entered.connect(func() -> void: _show_hub_preview(encounter_id))
+	button.focus_entered.connect(func() -> void: _show_hub_preview(encounter_id))
 
 
-func _bind_level_preview(button: Button, encounter_id: String) -> void:
-	button.mouse_entered.connect(func() -> void: _show_level_preview(encounter_id))
-	button.focus_entered.connect(func() -> void: _show_level_preview(encounter_id))
-
-
-func _show_level_preview(encounter_id: String) -> void:
+func _show_hub_preview(encounter_id: String) -> void:
 	var encounter_data: Dictionary = _tutorial_loader.load_encounter(encounter_id)
 	if encounter_data.is_empty():
-		level_preview_label.text = ""
+		hub_info_label.text = ""
 		return
-	var lines: Array[String] = []
-	lines.append(str(encounter_data.get("name", encounter_id)))
-	lines.append(str(encounter_data.get("objective_description", "")))
-	lines.append(str(encounter_data.get("failure_hint", "")))
-	level_preview_label.text = "\n".join(lines).strip_edges()
+	var short_phase: String = "白天防守" if str(encounter_data.get("phase", "day")) == "day" else "夜晚感染"
+	hub_info_label.text = "%s｜%s\n%s" % [str(encounter_data.get("name", encounter_id)), short_phase, str(encounter_data.get("objective_description", ""))]
+
+
+func _show_tutorial_preview() -> void:
+	hub_info_label.text = "教学演示点｜查看推荐打法，不再进旧文字页。后面这块会直接并进地图交互。"
+
+
+func _start_first_tutorial_demo() -> void:
+	if _tutorial_entries.is_empty():
+		set_status_message("当前没有可用教学演示。")
+		return
+	_start_tutorial_demo(_tutorial_entries[0])

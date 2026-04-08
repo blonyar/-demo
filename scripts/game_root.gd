@@ -20,8 +20,7 @@ func _ready() -> void:
 	main_menu.tutorial_demo_requested.connect(_on_tutorial_demo_requested)
 	main_menu.quit_requested.connect(_on_quit_requested)
 	battle_scene.battle_exited.connect(_on_battle_exited)
-	battle_scene.visible = false
-	main_menu.visible = true
+	_show_main_menu_state()
 	main_menu.set_status_message("")
 	RuntimeLog.write_log("game", "root ready")
 	_qa_options = _parse_qa_args()
@@ -35,13 +34,11 @@ func _on_start_requested(encounter_id: String) -> void:
 	var started: bool = battle_scene.start_battle(encounter_id)
 	if not started:
 		main_menu.set_status_message("关卡启动失败，请查看 Godot 控制台报错并把最新错误发给我")
-		main_menu.visible = true
-		battle_scene.visible = false
+		_show_main_menu_state()
 		RuntimeLog.write_log("game", "start failed", {"encounter_id": encounter_id})
 		return
 	main_menu.remember_last_encounter(encounter_id)
-	main_menu.visible = false
-	battle_scene.visible = true
+	_show_battle_state()
 	RuntimeLog.write_log("game", "start success", {"encounter_id": encounter_id})
 
 
@@ -51,8 +48,7 @@ func _on_quit_requested() -> void:
 
 
 func _on_battle_exited() -> void:
-	battle_scene.visible = false
-	main_menu.visible = true
+	_show_main_menu_state()
 	main_menu.set_status_message("")
 	RuntimeLog.write_log("game", "battle exited to menu")
 
@@ -60,13 +56,11 @@ func _on_battle_exited() -> void:
 func _on_tutorial_demo_requested(tutorial_id: String) -> void:
 	var tutorial_entry: Dictionary = _tutorial_loader.load_tutorial(tutorial_id)
 	if tutorial_entry.is_empty():
-		main_menu.visible = true
-		battle_scene.visible = false
+		_show_main_menu_state()
 		main_menu.set_status_message("教学演示加载失败：%s" % tutorial_id)
 		RuntimeLog.write_log("game", "tutorial demo load failed", {"tutorial_id": tutorial_id})
 		return
-	main_menu.visible = false
-	battle_scene.visible = true
+	_show_battle_state()
 	_qa_options = {
 		"encounter_id": str(tutorial_entry.get("encounter_id", "")),
 		"script_name": str(tutorial_entry.get("script_name", "")),
@@ -77,6 +71,22 @@ func _on_tutorial_demo_requested(tutorial_id: String) -> void:
 	}
 	RuntimeLog.write_log("game", "tutorial demo requested", {"tutorial_id": tutorial_id, "encounter_id": str(tutorial_entry.get("encounter_id", "")), "script_name": str(tutorial_entry.get("script_name", ""))})
 	call_deferred("_run_qa_boot_flow")
+
+
+func _show_main_menu_state() -> void:
+	main_menu.visible = true
+	battle_scene.visible = false
+	if battle_scene != null and battle_scene.battle_ui != null:
+		battle_scene.battle_ui.close_pause_menu()
+		battle_scene.battle_ui.clear_messages()
+		battle_scene.battle_ui.visible = false
+
+
+func _show_battle_state() -> void:
+	main_menu.visible = false
+	battle_scene.visible = true
+	if battle_scene != null and battle_scene.battle_ui != null:
+		battle_scene.battle_ui.visible = true
 
 
 func _parse_qa_args() -> Dictionary:
