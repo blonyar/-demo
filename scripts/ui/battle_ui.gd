@@ -13,6 +13,7 @@ signal skill_selected(skill_id: String)
 @onready var phase_label: Label = $TopBar/HeaderMargin/HeaderVBox/PhaseLabel
 @onready var turn_label: Label = $TopBar/HeaderMargin/HeaderVBox/TurnLabel
 @onready var objective_label: Label = $TopBar/HeaderMargin/HeaderVBox/ObjectiveLabel
+@onready var top_bar: Panel = $TopBar
 @onready var inspect_panel: Panel = $InspectPanel
 @onready var inspect_title_label: Label = $InspectPanel/UnitInfoPanel/InspectTitleLabel
 @onready var unit_name_label: Label = $InspectPanel/UnitInfoPanel/UnitNameLabel
@@ -25,8 +26,10 @@ signal skill_selected(skill_id: String)
 @onready var selected_skill_label: Label = $InspectPanel/UnitInfoPanel/SelectedSkillLabel
 @onready var message_label: Label = $InfoPanel/InfoMargin/InfoVBox/MessageLabel
 @onready var help_label: Label = $InfoPanel/InfoMargin/InfoVBox/HelpLabel
+@onready var info_panel: Panel = $InfoPanel
 @onready var skill_button_1: Button = $InspectPanel/UnitInfoPanel/SkillButtons/SkillButton1
 @onready var skill_button_2: Button = $InspectPanel/UnitInfoPanel/SkillButtons/SkillButton2
+@onready var action_panel: Panel = $ActionPanel
 @onready var end_turn_button: Button = $ActionPanel/ActionMargin/Buttons/EndTurnButton
 @onready var undo_button: Button = $ActionPanel/ActionMargin/Buttons/HistoryRow/UndoButton
 @onready var redo_button: Button = $ActionPanel/ActionMargin/Buttons/HistoryRow/RedoButton
@@ -72,12 +75,14 @@ func _ready() -> void:
 	selected_skill_label.visible = false
 	set_skill_buttons([])
 	_apply_localized_static_texts()
+	_apply_phase_visuals()
 
 
 func set_phase(phase_name: String) -> void:
 	_current_phase = phase_name
 	phase_label.text = Loc.tr_text("ui.phase_day") if phase_name == "day" else Loc.tr_text("ui.phase_night")
-	phase_label.visible = false
+	phase_label.visible = true
+	_apply_phase_visuals()
 
 
 func set_turn_text(turn_number: int, side: String, objective_text: String = "") -> void:
@@ -205,6 +210,7 @@ func show_result(victory: bool, message: String, score_text: String = "", has_ne
 	result_score_label.visible = not score_text.is_empty()
 	result_next_button.visible = victory and has_next_stage
 	message_label.text = ("胜利：" if victory else "失败：") + message
+	result_title_label.modulate = Color(0.88, 1.0, 0.82, 1.0) if victory else Color(1.0, 0.80, 0.78, 1.0)
 	set_help_text(Loc.tr_text("ui.result_help"), true)
 
 
@@ -279,7 +285,7 @@ func _refresh_skill_button_selection() -> void:
 			button.scale = Vector2.ONE
 			continue
 		var is_selected: bool = i < current_skill_ids.size() and str(current_skill_ids[i]) == _selected_skill_id and not _selected_skill_id.is_empty()
-		button.modulate = Color(1.0, 0.84, 0.28, 1.0) if is_selected else Color(1, 1, 1, 1)
+		button.modulate = Color(1.0, 0.84, 0.28, 1.0) if is_selected else Color(0.94, 0.97, 1.0, 1)
 		button.scale = Vector2(1.02, 1.02) if is_selected else Vector2.ONE
 		if i < current_skill_ids.size():
 			var skill_name: String = Loc.tr_text("skill.%s" % str(current_skill_ids[i]), str(current_skill_ids[i]))
@@ -520,6 +526,25 @@ func _apply_localized_static_texts() -> void:
 	result_next_button.text = Loc.tr_text("ui.result_next")
 	result_menu_button.text = Loc.tr_text("ui.result_menu")
 	inspect_title_label.text = Loc.tr_text("ui.inspect_title_selected")
+
+
+func _apply_phase_visuals() -> void:
+	if _current_phase == "day":
+		phase_label.modulate = Color(0.98, 0.88, 0.56, 1.0)
+		turn_label.modulate = Color(0.98, 0.98, 1.0, 1.0)
+		objective_label.modulate = Color(0.84, 0.92, 0.98, 1.0)
+		top_bar.modulate = Color(1.0, 1.0, 1.0, 1.0)
+		info_panel.modulate = Color(0.98, 0.99, 1.0, 1.0)
+		action_panel.modulate = Color(0.98, 0.99, 1.0, 1.0)
+		end_turn_button.modulate = Color(0.92, 0.98, 1.0, 1.0)
+	else:
+		phase_label.modulate = Color(0.74, 0.92, 0.72, 1.0)
+		turn_label.modulate = Color(0.94, 1.0, 0.94, 1.0)
+		objective_label.modulate = Color(0.78, 0.96, 0.82, 1.0)
+		top_bar.modulate = Color(0.96, 1.0, 0.96, 1.0)
+		info_panel.modulate = Color(0.94, 1.0, 0.94, 1.0)
+		action_panel.modulate = Color(0.94, 1.0, 0.94, 1.0)
+		end_turn_button.modulate = Color(0.86, 1.0, 0.88, 1.0)
 
 
 func _restore_default_help_text() -> void:

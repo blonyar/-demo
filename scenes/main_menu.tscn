@@ -2,6 +2,34 @@
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_main"]
+bg_color = Color(0.09, 0.12, 0.18, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34, 0.49, 0.72, 0.8)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.32)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_sub"]
+bg_color = Color(0.08, 0.11, 0.16, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.39, 0.56, 0.78)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 16
+
 [node name="MainMenu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -10,6 +38,34 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07, 0.09, 0.14, 1)
+
+[node name="GlowTopLeft" type="ColorRect" parent="."]
+layout_mode = 1
+offset_left = -64.0
+offset_top = -48.0
+offset_right = 280.0
+offset_bottom = 220.0
+color = Color(0.19, 0.42, 0.78, 0.24)
+
+[node name="GlowBottomRight" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = -220.0
+offset_right = 48.0
+offset_bottom = 40.0
+grow_horizontal = 2
+color = Color(0.26, 0.78, 0.42, 0.2)
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 1
@@ -24,6 +80,7 @@ offset_right = 260.0
 offset_bottom = 210.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_main")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
 layout_mode = 1
@@ -41,31 +98,40 @@ theme_override_constants/separation = 16
 [node name="TitleLabel" type="Label" parent="Panel/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.94, 0.97, 1, 1)
 text = "Status Chain Tactics"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="Panel/VBoxContainer"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.66, 0.82, 0.96, 1)
 text = "白天守卫 / 夜晚感染"
 horizontal_alignment = 1
 
 [node name="StartButton" type="Button" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
+theme_override_font_sizes/font_size = 18
 text = "开始游戏"
 
 [node name="ContinueButton" type="Button" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "继续上次关卡"
 
 [node name="TutorialDemoButton" type="Button" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "观看教学演示"
 
 [node name="SettingsButton" type="Button" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "设置"
 
 [node name="QuitButton" type="Button" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "退出"
 
@@ -90,6 +156,7 @@ offset_right = 280.0
 offset_bottom = 220.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_sub")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="LevelSelectPanel"]
 layout_mode = 1
@@ -107,31 +174,39 @@ theme_override_constants/separation = 16
 [node name="LevelTitleLabel" type="Label" parent="LevelSelectPanel/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.94, 0.97, 1, 1)
 text = "选择关卡"
 horizontal_alignment = 1
 
 [node name="LevelHintLabel" type="Label" parent="LevelSelectPanel/VBoxContainer"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.87, 0.96, 1)
 text = "先做白天第一关与夜晚第一关验证，第二组为占位内容"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="StartDayButton" type="Button" parent="LevelSelectPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "白天第一关"
 
 [node name="StartNightButton" type="Button" parent="LevelSelectPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "夜晚第一关"
 
 [node name="StartDayTwoButton" type="Button" parent="LevelSelectPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "白天第二关"
 
 [node name="StartNightTwoButton" type="Button" parent="LevelSelectPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "夜晚第二关"
 
 [node name="BackToMainButton" type="Button" parent="LevelSelectPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "返回"
 
@@ -156,6 +231,7 @@ offset_right = 300.0
 offset_bottom = 230.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_sub")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="TutorialPanel"]
 layout_mode = 1
@@ -173,11 +249,13 @@ theme_override_constants/separation = 16
 [node name="TutorialTitleLabel" type="Label" parent="TutorialPanel/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.94, 0.97, 1, 1)
 text = "教学演示"
 horizontal_alignment = 1
 
 [node name="TutorialHintLabel" type="Label" parent="TutorialPanel/VBoxContainer"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.87, 0.96, 1)
 text = "查看官方推荐打法与机制演示。进入后会自动慢放，可按 Esc 退出。"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -188,10 +266,12 @@ theme_override_constants/separation = 10
 
 [node name="TutorialTemplateButton" type="Button" parent="TutorialPanel/VBoxContainer/TutorialList"]
 visible = false
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "教学条目模板"
 
 [node name="TutorialBackButton" type="Button" parent="TutorialPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "返回"
 
