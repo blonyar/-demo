@@ -96,8 +96,10 @@ func apply_push(unit: BattleUnit, direction: Vector2i, steps: int, context: Dict
 	for _i in range(steps):
 		var next_cell: Vector2i = current_cell + direction
 		if not board_controller.is_inside(next_cell):
+			_apply_push_collision_damage(unit, next_cell, context, terrain_triggers)
 			break
 		if not _is_cell_open_for_unit(unit, next_cell):
+			_apply_push_collision_damage(unit, next_cell, context, terrain_triggers)
 			break
 		var move_result: Dictionary = move_unit(unit, next_cell, {
 			"movement_type": "push",
@@ -119,6 +121,22 @@ func apply_push(unit: BattleUnit, direction: Vector2i, steps: int, context: Dict
 		"steps_moved": steps_moved,
 		"terrain_triggers": terrain_triggers
 	}
+
+
+func _apply_push_collision_damage(unit: BattleUnit, blocked_cell: Vector2i, context: Dictionary, terrain_triggers: Array) -> void:
+	if unit == null or not is_instance_valid(unit):
+		return
+	var collision_damage: int = int(context.get("collision_damage", 1))
+	if collision_damage <= 0:
+		return
+	unit.take_damage(collision_damage)
+	terrain_triggers.append({
+		"triggered": true,
+		"terrain_id": "collision",
+		"damage": collision_damage,
+		"blocked_cell": blocked_cell,
+		"notes": ["push_collision"]
+	})
 
 
 func move_unit(unit: BattleUnit, cell: Vector2i, context: Dictionary = {}) -> Dictionary:

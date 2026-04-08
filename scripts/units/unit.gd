@@ -96,6 +96,8 @@ func reset_turn() -> void:
 	has_acted = false
 	has_moved = false
 	move_points_remaining = get_move()
+	if statuses.has("status_slowed_by_net"):
+		move_points_remaining = max(1, move_points_remaining - 1)
 	modulate = Color(1, 1, 1, 1)
 
 

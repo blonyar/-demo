@@ -323,7 +323,7 @@ func _build_tactical_text(unit: BattleUnit, battle_controller: BattleController)
 	if unit.statuses.has("status_infection_stack"):
 		infection_value = int(unit.statuses["status_infection_stack"].get("value", 0))
 	var combo_hint: String = _build_combo_hint_text(unit.grid_pos, battle_controller)
-	return "%s\n%s" % [Loc.tr_text("ui.inspect_tactical") % [faction_text, cover_text, infection_value], Loc.tr_text("ui.inspect_combo") % combo_hint]
+	return "%s\n%s\n%s" % [Loc.tr_text("ui.inspect_tactical") % [faction_text, cover_text, infection_value], Loc.tr_text("ui.inspect_role") % _build_role_hint_text(unit), Loc.tr_text("ui.inspect_combo") % combo_hint]
 
 
 func _build_intent_text(unit: BattleUnit, battle_controller: BattleController) -> String:
@@ -396,7 +396,7 @@ func _build_selected_skill_display(skill_data: Dictionary) -> String:
 	if skill_data.is_empty():
 		return "%s\n%s" % [Loc.tr_text("ui.skill_none"), Loc.tr_text("ui.inspect_skill_hint") % Loc.tr_text("ui.inspect_skill_hint_none")]
 	var skill_name: String = Loc.get_skill_name(skill_data)
-	return "%s\n%s\n%s" % [Loc.tr_text("ui.skill_current") % skill_name, _build_skill_summary(skill_data), Loc.tr_text("ui.inspect_skill_hint") % (Loc.tr_text("ui.inspect_skill_hint_active") % skill_name)]
+	return "%s\n%s\n%s\n%s" % [Loc.tr_text("ui.skill_current") % skill_name, _build_skill_summary(skill_data), Loc.tr_text("ui.inspect_skill_hint") % (Loc.tr_text("ui.inspect_skill_hint_active") % skill_name), Loc.tr_text("ui.inspect_skill_combo_tip") % _build_skill_combo_tip(str(skill_data.get("id", "")))]
 
 
 func _build_tile_text(unit: BattleUnit, battle_controller: BattleController) -> String:
@@ -451,6 +451,60 @@ func _build_skill_targeting_help(skill_data: Dictionary) -> String:
 	if target_type == "unit":
 		return Loc.tr_text("ui.help_skill_target_unit")
 	return Loc.tr_text("ui.help_skill_target_tile")
+
+
+func _build_skill_combo_tip(skill_id: String) -> String:
+	match skill_id:
+		"skill_human_overwatch":
+			return Loc.tr_text("ui.skill_combo_overwatch")
+		"skill_hero_day_mark_target":
+			return Loc.tr_text("ui.skill_combo_mark")
+		"skill_hero_day_command_move":
+			return Loc.tr_text("ui.skill_combo_command_move")
+		"skill_human_shield_bash":
+			return Loc.tr_text("ui.skill_combo_shield_bash")
+		"skill_human_barricade":
+			return Loc.tr_text("ui.skill_combo_barricade")
+		"skill_human_electric_trap":
+			return Loc.tr_text("ui.skill_combo_electric_trap")
+		"skill_mutant_spore_spit":
+			return Loc.tr_text("ui.skill_combo_spore")
+		"skill_hero_night_hunt_mark":
+			return Loc.tr_text("ui.skill_combo_hunt_mark")
+		"skill_hero_night_rend_dash":
+			return Loc.tr_text("ui.skill_combo_rend_dash")
+		"skill_mutant_pounce":
+			return Loc.tr_text("ui.skill_combo_pounce")
+		_:
+			return Loc.tr_text("ui.skill_combo_general")
+
+
+func _build_role_hint_text(unit: BattleUnit) -> String:
+	if unit == null or not is_instance_valid(unit):
+		return Loc.tr_text("ui.role_general")
+	match unit.get_id():
+		"unit_human_shield":
+			return Loc.tr_text("ui.role_human_shield")
+		"unit_human_archer":
+			return Loc.tr_text("ui.role_human_archer")
+		"unit_hero_day_commander":
+			return Loc.tr_text("ui.role_day_commander")
+		"unit_human_engineer":
+			return Loc.tr_text("ui.role_human_engineer")
+		"unit_hero_night_alpha":
+			return Loc.tr_text("ui.role_night_alpha")
+		"unit_mutant_broodmother":
+			return Loc.tr_text("ui.role_mutant_broodmother")
+		"unit_mutant_leaper":
+			return Loc.tr_text("ui.role_mutant_leaper")
+		"unit_mutant_basic", "unit_mutant_basic_day01":
+			return Loc.tr_text("ui.role_mutant_basic")
+		"unit_human_guard_npc":
+			return Loc.tr_text("ui.role_human_guard")
+		"unit_villager":
+			return Loc.tr_text("ui.role_villager")
+		_:
+			return Loc.tr_text("ui.role_general")
 
 
 func _apply_localized_static_texts() -> void:

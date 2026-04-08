@@ -102,6 +102,7 @@ func _step_toward(origin: Vector2i, target: Vector2i, battle_controller: BattleC
 	var candidates: Array[Vector2i] = [origin + Vector2i.LEFT, origin + Vector2i.RIGHT, origin + Vector2i.UP, origin + Vector2i.DOWN]
 	var best: Vector2i = origin
 	var best_distance: int = board_controller.get_distance(origin, target)
+	var best_score: int = 99999
 	for cell in candidates:
 		if not board_controller.is_walkable(cell):
 			continue
@@ -109,7 +110,25 @@ func _step_toward(origin: Vector2i, target: Vector2i, battle_controller: BattleC
 		if occupant != null:
 			continue
 		var distance: int = board_controller.get_distance(cell, target)
-		if distance < best_distance:
+		var score: int = distance * 10 + _get_cell_risk(cell, battle_controller)
+		if score < best_score or (score == best_score and distance < best_distance):
 			best_distance = distance
+			best_score = score
 			best = cell
 	return best
+
+
+func _get_cell_risk(cell: Vector2i, battle_controller: BattleController) -> int:
+	if battle_controller == null or battle_controller.terrain_manager == null:
+		return 0
+	var terrain: Dictionary = battle_controller.terrain_manager.get_terrain_at(cell)
+	var terrain_id: String = str(terrain.get("terrain_id", ""))
+	match terrain_id:
+		"terrain_pollution":
+			return 8
+		"terrain_fire_zone":
+			return 7
+		"terrain_electric_trap":
+			return 5
+		_:
+			return 0
