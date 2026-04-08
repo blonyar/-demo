@@ -1,0 +1,6 @@
+{
+  "id": "status_overwatch_ready",
+  "name": "警戒就绪",
+  "kind": "buff",
+  "duration": 1
+}

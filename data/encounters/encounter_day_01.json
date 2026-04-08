@@ -1,0 +1,24 @@
+{
+  "id": "encounter_day_01",
+  "name": "街口封锁",
+  "phase": "day",
+  "map_id": "map_day_01",
+  "player_units": [
+    { "unit_id": "unit_hero_day_commander", "pos": [2, 4] },
+    { "unit_id": "unit_human_shield", "pos": [2, 5] },
+    { "unit_id": "unit_human_archer", "pos": [1, 5] }
+  ],
+  "enemy_units": [
+    { "unit_id": "unit_mutant_basic_day01", "pos": [6, 1] },
+    { "unit_id": "unit_mutant_basic_day01", "pos": [6, 3] },
+    { "unit_id": "unit_mutant_basic_day01", "pos": [6, 5] }
+  ],
+  "neutral_units": [],
+  "objective": {
+    "type": "survive_turns",
+    "value": 3,
+    "fail_if_enemy_reaches_tile": [5, 6]
+  },
+  "objective_description": "守住右下方核心区 3 回合，并抓住最先冲线的感染体做集火反击。",
+  "failure_hint": "如果变异体踩到核心格 (5,6)，你会立刻失败。先让盾卫卡住主路，再用标记和远程集火最前面的目标。"
+}

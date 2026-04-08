@@ -1,0 +1,17 @@
+{
+  "id": "unit_mutant_broodmother",
+  "name": "孵化母体",
+  "faction": "mutant",
+  "max_hp": 8,
+  "move": 2,
+  "attack": {
+    "range_min": 1,
+    "range_max": 1,
+    "damage": 1,
+    "damage_type": "physical"
+  },
+  "skills": [
+    "skill_mutant_spore_spit"
+  ],
+  "ai_type": "anchor_and_spawn"
+}

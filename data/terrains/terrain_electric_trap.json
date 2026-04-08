@@ -1,0 +1,37 @@
+{
+  "id": "terrain_electric_trap",
+  "name": "电网",
+  "tile_type": "floor_effect",
+  "walkable": true,
+  "duration": 2,
+  "visual_id": "tile_electric_trap_a",
+  "effect_data": {
+    "on_enter": [
+      {
+        "target_factions": ["mutant"],
+        "damage": 1,
+        "apply_status": [
+          {
+            "status_id": "status_slowed_by_net",
+            "value": 1,
+            "duration": 1
+          }
+        ],
+        "note": "electric_trap_mutant"
+      },
+      {
+        "required_statuses": ["status_soaked_pollution"],
+        "damage": 1,
+        "apply_status": [
+          {
+            "status_id": "status_slowed_by_net",
+            "value": 1,
+            "duration": 1
+          }
+        ],
+        "remove_status": ["status_soaked_pollution"],
+        "note": "electric_combo_soaked"
+      }
+    ]
+  }
+}

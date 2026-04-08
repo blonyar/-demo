@@ -1,0 +1,17 @@
+{
+  "id": "unit_mutant_basic",
+  "name": "基础感染体",
+  "faction": "mutant",
+  "max_hp": 5,
+  "move": 3,
+  "attack": {
+    "range_min": 1,
+    "range_max": 1,
+    "damage": 1,
+    "damage_type": "infection"
+  },
+  "skills": [
+    "skill_mutant_bite"
+  ],
+  "ai_type": "rush_and_infect"
+}

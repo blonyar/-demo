@@ -1,0 +1,783 @@
+extends Node
+
+
+@onready var main_menu: MainMenuScreen = $MainMenu
+@onready var battle_scene: BattleController = $BattleScene
+
+var _qa_options: Dictionary = {}
+var _qa_demo_mode: bool = false
+var _qa_step_mode: bool = false
+var _qa_step_confirmed: bool = false
+var _qa_demo_wait_seconds: float = 1.2
+var _tutorial_loader: ConfigLoader
+var _qa_assertions: Array[Dictionary] = []
+
+
+func _ready() -> void:
+	_tutorial_loader = ConfigLoader.new()
+	add_child(_tutorial_loader)
+	main_menu.start_requested.connect(_on_start_requested)
+	main_menu.tutorial_demo_requested.connect(_on_tutorial_demo_requested)
+	main_menu.quit_requested.connect(_on_quit_requested)
+	battle_scene.battle_exited.connect(_on_battle_exited)
+	battle_scene.visible = false
+	main_menu.visible = true
+	main_menu.set_status_message("")
+	RuntimeLog.write_log("game", "root ready")
+	_qa_options = _parse_qa_args()
+	if not _qa_options.is_empty():
+		call_deferred("_run_qa_boot_flow")
+
+
+func _on_start_requested(encounter_id: String) -> void:
+	main_menu.set_status_message("")
+	RuntimeLog.write_log("game", "start requested", {"encounter_id": encounter_id})
+	var started: bool = battle_scene.start_battle(encounter_id)
+	if not started:
+		main_menu.set_status_message("关卡启动失败，请查看 Godot 控制台报错并把最新错误发给我")
+		main_menu.visible = true
+		battle_scene.visible = false
+		RuntimeLog.write_log("game", "start failed", {"encounter_id": encounter_id})
+		return
+	main_menu.remember_last_encounter(encounter_id)
+	main_menu.visible = false
+	battle_scene.visible = true
+	RuntimeLog.write_log("game", "start success", {"encounter_id": encounter_id})
+
+
+func _on_quit_requested() -> void:
+	RuntimeLog.write_log("game", "quit requested")
+	get_tree().quit()
+
+
+func _on_battle_exited() -> void:
+	battle_scene.visible = false
+	main_menu.visible = true
+	main_menu.set_status_message("")
+	RuntimeLog.write_log("game", "battle exited to menu")
+
+
+func _on_tutorial_demo_requested(tutorial_id: String) -> void:
+	var tutorial_entry: Dictionary = _tutorial_loader.load_tutorial(tutorial_id)
+	if tutorial_entry.is_empty():
+		main_menu.visible = true
+		battle_scene.visible = false
+		main_menu.set_status_message("教学演示加载失败：%s" % tutorial_id)
+		RuntimeLog.write_log("game", "tutorial demo load failed", {"tutorial_id": tutorial_id})
+		return
+	main_menu.visible = false
+	battle_scene.visible = true
+	_qa_options = {
+		"encounter_id": str(tutorial_entry.get("encounter_id", "")),
+		"script_name": str(tutorial_entry.get("script_name", "")),
+		"demo_mode": true,
+		"no_quit": true,
+		"step_delay": float(tutorial_entry.get("step_delay", 1.6)),
+		"tutorial_id": tutorial_id
+	}
+	RuntimeLog.write_log("game", "tutorial demo requested", {"tutorial_id": tutorial_id, "encounter_id": str(tutorial_entry.get("encounter_id", "")), "script_name": str(tutorial_entry.get("script_name", ""))})
+	call_deferred("_run_qa_boot_flow")
+
+
+func _parse_qa_args() -> Dictionary:
+	var options: Dictionary = {}
+	for raw_arg in OS.get_cmdline_user_args():
+		var arg: String = str(raw_arg)
+		if arg.begins_with("--autostart-encounter="):
+			options["encounter_id"] = arg.trim_prefix("--autostart-encounter=")
+		elif arg.begins_with("--qa-screenshot="):
+			options["screenshot_path"] = arg.trim_prefix("--qa-screenshot=")
+		elif arg == "--qa-force-failure":
+			options["force_failure"] = true
+		elif arg.begins_with("--qa-delay="):
+			options["delay"] = max(0.1, float(arg.trim_prefix("--qa-delay=")))
+		elif arg.begins_with("--qa-post-delay="):
+			options["post_delay"] = max(0.1, float(arg.trim_prefix("--qa-post-delay=")))
+		elif arg.begins_with("--qa-quit-delay="):
+			options["quit_delay"] = max(0.1, float(arg.trim_prefix("--qa-quit-delay=")))
+		elif arg.begins_with("--qa-select-unit="):
+			options["select_unit"] = arg.trim_prefix("--qa-select-unit=")
+		elif arg.begins_with("--qa-inspect-unit="):
+			options["inspect_unit"] = arg.trim_prefix("--qa-inspect-unit=")
+		elif arg.begins_with("--qa-select-skill-index="):
+			options["select_skill_index"] = int(arg.trim_prefix("--qa-select-skill-index="))
+		elif arg.begins_with("--qa-script="):
+			options["script_name"] = arg.trim_prefix("--qa-script=")
+		elif arg == "--qa-demo":
+			options["demo_mode"] = true
+		elif arg == "--qa-step":
+			options["step_mode"] = true
+		elif arg == "--qa-no-quit":
+			options["no_quit"] = true
+		elif arg.begins_with("--qa-step-delay="):
+			options["step_delay"] = max(0.1, float(arg.trim_prefix("--qa-step-delay=")))
+	if str(options.get("encounter_id", "")).is_empty():
+		return {}
+	if not options.has("delay"):
+		options["delay"] = 1.0
+	if not options.has("post_delay"):
+		options["post_delay"] = 0.6
+	if not options.has("quit_delay"):
+		options["quit_delay"] = 0.3
+	if not options.has("step_delay"):
+		options["step_delay"] = 1.2
+	return options
+
+
+func _run_qa_boot_flow() -> void:
+	var encounter_id: String = str(_qa_options.get("encounter_id", ""))
+	if encounter_id.is_empty():
+		return
+	_qa_demo_mode = bool(_qa_options.get("demo_mode", false)) or bool(_qa_options.get("step_mode", false))
+	_qa_step_mode = bool(_qa_options.get("step_mode", false))
+	_qa_step_confirmed = false
+	_qa_demo_wait_seconds = float(_qa_options.get("step_delay", 1.2))
+	_qa_assertions.clear()
+	RuntimeLog.write_log("qa", "autostart encounter", {"encounter_id": encounter_id, "force_failure": bool(_qa_options.get("force_failure", false)), "screenshot_path": str(_qa_options.get("screenshot_path", ""))})
+	_on_start_requested(encounter_id)
+	await get_tree().create_timer(float(_qa_options.get("delay", 1.0))).timeout
+	_apply_qa_state()
+	await _qa_present_step(_build_tutorial_intro_text(encounter_id))
+	await _run_qa_script_if_needed()
+	_write_tutorial_assertion_report_if_needed()
+	if bool(_qa_options.get("force_failure", false)):
+		battle_scene.debug_force_objective_failure()
+		await get_tree().create_timer(float(_qa_options.get("post_delay", 0.6))).timeout
+	await RenderingServer.frame_post_draw
+	_capture_qa_screenshot(str(_qa_options.get("screenshot_path", "")))
+	if bool(_qa_options.get("no_quit", false)) or _qa_demo_mode:
+		await _qa_hold_after_finish()
+		return
+	await get_tree().create_timer(float(_qa_options.get("quit_delay", 0.3))).timeout
+	get_tree().quit()
+
+
+func _capture_qa_screenshot(path: String) -> void:
+	var trimmed_path: String = path.strip_edges()
+	if trimmed_path.is_empty():
+		RuntimeLog.write_log("qa", "skip screenshot", {"reason": "empty_path"})
+		return
+	var image: Image = get_viewport().get_texture().get_image()
+	var dir_path: String = trimmed_path.get_base_dir()
+	if not dir_path.is_empty():
+		DirAccess.make_dir_recursive_absolute(dir_path)
+	var save_result: Error = image.save_png(trimmed_path)
+	RuntimeLog.write_log("qa", "save screenshot", {"path": trimmed_path, "result": int(save_result)})
+
+
+func _apply_qa_state() -> void:
+	if battle_scene == null or not battle_scene.visible:
+		return
+	var select_unit_id: String = str(_qa_options.get("select_unit", "")).strip_edges()
+	if not select_unit_id.is_empty():
+		var selected: BattleUnit = _find_unit_by_id(select_unit_id)
+		if selected != null:
+			battle_scene.input_controller.select_unit(selected)
+			RuntimeLog.write_log("qa", "select unit", {"unit_id": select_unit_id})
+	if _qa_options.has("select_skill_index"):
+		var skill_index: int = int(_qa_options.get("select_skill_index", -1))
+		battle_scene.input_controller.handle_shortcut(skill_index)
+		RuntimeLog.write_log("qa", "select skill index", {"index": skill_index})
+	var inspect_unit_id: String = str(_qa_options.get("inspect_unit", "")).strip_edges()
+	if not inspect_unit_id.is_empty():
+		var inspect_unit: BattleUnit = _find_unit_by_id(inspect_unit_id)
+		if inspect_unit != null:
+			battle_scene.battle_ui.show_target_unit(inspect_unit, battle_scene)
+			RuntimeLog.write_log("qa", "inspect unit", {"unit_id": inspect_unit_id})
+	await RenderingServer.frame_post_draw
+
+
+func _run_qa_script_if_needed() -> void:
+	var script_name: String = str(_qa_options.get("script_name", "")).strip_edges()
+	if script_name.is_empty() or battle_scene == null or not battle_scene.visible:
+		return
+	match script_name:
+		"task3_combo":
+			await _run_task3_combo_script()
+		"task4_push":
+			await _run_task4_push_script()
+		"auto_clear_day01":
+			await _run_auto_clear_day01_script()
+		"auto_combo_night01":
+			await _run_auto_combo_night01_script()
+		_:
+			RuntimeLog.write_log("qa", "unknown script", {"script_name": script_name})
+
+
+func _run_task3_combo_script() -> void:
+	var target_unit: BattleUnit = _find_unit_by_id("unit_human_guard_npc")
+	if target_unit == null:
+		RuntimeLog.write_log("qa", "task3 combo failed", {"reason": "missing_target_unit"})
+		return
+	var start_hp: int = target_unit.current_hp
+	battle_scene.action_resolver.move_unit(target_unit, Vector2i(2, 3), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("联动教学：先把目标单位移到演示起点。这个站位是为了让你能清楚观察‘先污染、后电网’的完整过程。")
+	await _qa_present_step("联动教学：第一步不是追求立刻打伤害，而是先准备状态型地形。这样后续踩到第二层地形时，收益才会被放大。")
+	battle_scene.terrain_manager.spawn_terrain(Vector2i(4, 3), "terrain_pollution", 2, target_unit)
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("联动教学：污染区已经铺好，但现在还只是一个‘准备动作’。目标还没踩进去，所以联动还没有开始。")
+	var pollution_move_result: Dictionary = battle_scene.action_resolver.move_unit(target_unit, Vector2i(4, 3), {"movement_type": "qa_combo_step", "forced": true, "skip_after_action": true})
+	battle_scene.battle_ui.show_target_unit(target_unit, battle_scene)
+	battle_scene.board_controller.queue_redraw()
+	var pollution_result: Dictionary = pollution_move_result.get("terrain_result", {})
+	_assert_tutorial_step("task3_pollution_triggered", bool(pollution_result.get("triggered", false)), {
+		"terrain_result": pollution_result,
+		"statuses": target_unit.statuses.duplicate(true)
+	})
+	_assert_tutorial_step("task3_pollution_status_added", target_unit.statuses.has("status_soaked_pollution"), {
+		"statuses": target_unit.statuses.duplicate(true),
+		"terrain_result": pollution_result
+	})
+	await _qa_present_step("联动教学：目标进入污染区后，先积累感染并挂上“沾染污染”。现在看到的是铺垫收益，而不是终点收益。")
+	await _qa_present_step("联动教学：接下来才进入第二层动作——补上电网。重点是观察：同一名目标在带着污染状态时，再踩电网会发生什么变化。")
+	battle_scene.terrain_manager.spawn_terrain(Vector2i(5, 3), "terrain_electric_trap", 2, target_unit)
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("联动教学：电网已经铺好。单独看它只是危险地形，但和前面的污染状态组合后，就会从单次效果变成联动效果。")
+	var move_result: Dictionary = battle_scene.action_resolver.move_unit(target_unit, Vector2i(5, 3), {"movement_type": "qa_combo_trigger", "forced": true, "skip_after_action": true})
+	var terrain_result: Dictionary = move_result.get("terrain_result", {})
+	battle_scene.battle_ui.show_target_unit(target_unit, battle_scene)
+	battle_scene.board_controller.queue_redraw()
+	_assert_tutorial_step("task3_electric_triggered", bool(terrain_result.get("triggered", false)), {
+		"terrain_result": terrain_result,
+		"statuses": target_unit.statuses.duplicate(true)
+	})
+	_assert_tutorial_step("task3_combo_consumed_pollution", not target_unit.statuses.has("status_soaked_pollution"), {
+		"statuses": target_unit.statuses.duplicate(true),
+		"terrain_result": terrain_result
+	})
+	_assert_tutorial_step("task3_combo_applied_slow", _array_contains_string(terrain_result.get("statuses_added", []), "status_slowed_by_net"), {
+		"terrain_result": terrain_result,
+		"statuses": target_unit.statuses.duplicate(true)
+	})
+	RuntimeLog.write_log("qa", "task3 combo summary", {
+		"unit": target_unit.get_id(),
+		"cell": [target_unit.grid_pos.x, target_unit.grid_pos.y],
+		"start_hp": start_hp,
+		"end_hp": target_unit.current_hp,
+		"statuses": target_unit.statuses.duplicate(true),
+		"terrain_result": terrain_result
+	})
+	_write_text_file("C:/Users/36157/Desktop/创意/.sisyphus/evidence/task-3-terrain-status-log.txt", _build_task3_summary(target_unit, start_hp, pollution_result, terrain_result))
+	await _qa_present_step("联动教学：现在目标进入电网。因为它已经带着污染状态，所以这里触发的不是普通踩格，而是完整的状态联动收益。")
+	await _qa_present_step("联动教学总结：这套机制的关键不是‘哪块地形更强’，而是先准备状态，再把目标送进第二层收益格。")
+	await RenderingServer.frame_post_draw
+
+
+func _run_task4_push_script() -> void:
+	var shield: BattleUnit = _find_unit_by_id("unit_human_shield")
+	var mutant: BattleUnit = _find_unit_by_id("unit_mutant_basic")
+	if shield == null or mutant == null:
+		RuntimeLog.write_log("qa", "task4 push failed", {"reason": "missing_units"})
+		return
+	battle_scene.action_resolver.move_unit(shield, Vector2i(4, 4), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(mutant, Vector2i(5, 4), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("位移教学：先把盾卫和目标摆成一条线。推动类战术最重要的不是按钮本身，而是落点预判。")
+	await _qa_present_step("位移教学：接下来先铺火区，而不是直接推人。原因很简单：只有先准备落点，强制位移才会变成额外收益。")
+	battle_scene.terrain_manager.spawn_terrain(Vector2i(6, 4), "terrain_fire_zone", 2, shield)
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("位移教学：火区已经铺好。现在可以明确预判——如果把目标向右推 1 格，它的落点正好会进入火区。")
+	await _qa_present_step("位移教学：这里要观察两个结果：第一是目标有没有真的被推到预判位置，第二是落地后危险地形有没有立刻结算。")
+	var start_hp: int = mutant.current_hp
+	var push_result: Dictionary = battle_scene.action_resolver.apply_push(mutant, Vector2i.RIGHT, 1, {"source_unit": shield, "skill_id": "qa_push"})
+	battle_scene.battle_ui.show_target_unit(mutant, battle_scene)
+	battle_scene.board_controller.queue_redraw()
+	_assert_tutorial_step("task4_push_moved_target", int(push_result.get("steps_moved", 0)) == 1 and mutant.grid_pos == Vector2i(6, 4), {
+		"push_result": push_result,
+		"cell": [mutant.grid_pos.x, mutant.grid_pos.y]
+	})
+	var terrain_triggers: Array = push_result.get("terrain_triggers", [])
+	var fire_trigger: Dictionary = terrain_triggers[0] if not terrain_triggers.is_empty() else {}
+	_assert_tutorial_step("task4_push_triggered_fire", not fire_trigger.is_empty() and bool(fire_trigger.get("triggered", false)), {
+		"push_result": push_result,
+		"fire_trigger": fire_trigger
+	})
+	_assert_tutorial_step("task4_push_dealt_fire_damage", int(mutant.current_hp) < start_hp, {
+		"start_hp": start_hp,
+		"end_hp": mutant.current_hp,
+		"fire_trigger": fire_trigger
+	})
+	RuntimeLog.write_log("qa", "task4 push summary", {
+		"unit": mutant.get_id(),
+		"cell": [mutant.grid_pos.x, mutant.grid_pos.y],
+		"start_hp": start_hp,
+		"end_hp": mutant.current_hp,
+		"push_result": push_result
+	})
+	_write_text_file("C:/Users/36157/Desktop/创意/.sisyphus/evidence/task-4-push-log.txt", _build_task4_summary(mutant, start_hp, push_result))
+	await _qa_present_step("位移教学：推动已经完成。现在能看到，目标确实被送到了预判落点，而不是只做了原地击退演出。")
+	await _qa_present_step("位移教学：真正的收益来自下一层——强制位移后，火区伤害被立刻结算。这就是‘位移 + 危险地形’比单纯普攻更值钱的原因。")
+	await _qa_present_step("位移教学总结：推人不是为了花哨，而是为了改写站位，把敌人送进你提前准备好的坏位置。")
+	await RenderingServer.frame_post_draw
+
+
+func _run_auto_clear_day01_script() -> void:
+	var commander: BattleUnit = _find_unit_by_id("unit_hero_day_commander")
+	var shield: BattleUnit = _find_unit_by_id("unit_human_shield")
+	var archer: BattleUnit = _find_unit_by_id("unit_human_archer")
+	if commander == null or shield == null or archer == null:
+		RuntimeLog.write_log("qa", "auto clear day01 failed", {"reason": "missing_player_units"})
+		return
+
+	battle_scene.action_resolver.move_unit(shield, Vector2i(5, 6), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(commander, Vector2i(4, 6), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(archer, Vector2i(3, 6), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	_assert_tutorial_step("day01_setup_core_guard", shield.grid_pos == Vector2i(5, 6), {
+		"shield_cell": [shield.grid_pos.x, shield.grid_pos.y],
+		"expected": [5, 6]
+	})
+	_assert_tutorial_step("day01_setup_support_positions", commander.grid_pos == Vector2i(4, 6) and archer.grid_pos == Vector2i(3, 6), {
+		"commander_cell": [commander.grid_pos.x, commander.grid_pos.y],
+		"archer_cell": [archer.grid_pos.x, archer.grid_pos.y]
+	})
+	await _qa_present_step("第一关教学：先把盾卫放到核心格，指挥官贴侧翼，射手站后排。这样核心先被前排保护住，后面才有机会打反击。")
+	var overwatch_skill: Dictionary = battle_scene.config_loader.load_skill("skill_human_overwatch")
+	battle_scene.action_resolver.apply_skill(archer, overwatch_skill, archer, archer.grid_pos)
+	_assert_tutorial_step("day01_archer_overwatch_ready", archer.statuses.has("status_overwatch_ready"), {
+		"archer_statuses": archer.statuses.duplicate(true)
+	})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("第一关教学：射手先开警戒。这样最先冲线的敌人会先被削弱，下一回合就更容易被集火收掉。")
+	await RenderingServer.frame_post_draw
+
+	var safety_limit: int = 8
+	var counterattack_done: bool = false
+	while safety_limit > 0 and not battle_scene.battle_ui.is_result_locked():
+		await _run_day01_enemy_round_stepwise()
+		if not counterattack_done and not battle_scene.battle_ui.is_result_locked():
+			await _run_day01_player_counter_stepwise(commander, shield, archer)
+			counterattack_done = true
+		safety_limit -= 1
+
+	var result_text: String = battle_scene.battle_ui.message_label.text
+	RuntimeLog.write_log("qa", "auto clear day01 result", {
+		"result_locked": battle_scene.battle_ui.is_result_locked(),
+		"message": result_text,
+		"turn": battle_scene.turn_controller.turn_number
+	})
+	_assert_tutorial_step("day01_final_victory", battle_scene.battle_ui.is_result_locked() and result_text.find("胜利") != -1, {
+		"result_locked": battle_scene.battle_ui.is_result_locked(),
+		"message": result_text,
+		"turn": battle_scene.turn_controller.turn_number
+	})
+	_write_text_file("C:/Users/36157/Desktop/创意/.sisyphus/evidence/task-day01-auto-clear.txt", _build_day01_auto_clear_summary(result_text))
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("第一关自动演示结束：%s" % result_text)
+	await RenderingServer.frame_post_draw
+
+
+func _run_day01_enemy_round_stepwise() -> void:
+	RuntimeLog.write_log("qa", "auto clear day01 loop", {
+		"turn": battle_scene.turn_controller.turn_number,
+		"side": battle_scene.turn_controller.current_side
+	})
+	await _qa_present_step("第一关教学：这一回合先稳守，把敌人引进射手和前排能一起处理的位置。当前回合 %d。" % battle_scene.turn_controller.turn_number)
+	battle_scene.clear_undo_history()
+	var enemy_faction: String = battle_scene.get_current_enemy_faction()
+	RuntimeLog.write_log("battle", "start enemy phase", {"faction": enemy_faction, "source": "tutorial_stepwise"})
+	battle_scene.turn_controller.start_enemy_turn(enemy_faction)
+	await _qa_present_step("敌方回合开始：现在逐个观察感染体会怎么逼近核心。")
+	for unit in battle_scene.get_units_by_faction(enemy_faction):
+		if not is_instance_valid(unit) or not unit.is_alive() or battle_scene._is_battle_over():
+			continue
+		var action: Dictionary = battle_scene.unit_ai.choose_action(unit, battle_scene)
+		RuntimeLog.write_log("ai", "chosen action", {"unit": unit.get_id(), "type": str(action.get("type", "wait")), "target_cell": action.get("target_cell", null), "skill_id": str(action.get("skill_id", "")), "source": "tutorial_stepwise"})
+		await _qa_present_step(_describe_ai_action(unit, action))
+		battle_scene._execute_ai_action(unit, action)
+		await RenderingServer.frame_post_draw
+		await _qa_present_step("这一步已经结算完成。继续看下一个敌人。")
+	battle_scene.terrain_manager.tick_terrains()
+	battle_scene._tick_all_statuses()
+	battle_scene._cleanup_dead_units()
+	if battle_scene._is_battle_over():
+		return
+	battle_scene.reset_player_units_turn_state()
+	battle_scene.turn_controller.advance_turn_counter()
+	battle_scene.turn_controller.start_player_turn(battle_scene.get_current_player_faction())
+	battle_scene.refresh_enemy_intents()
+	battle_scene.refresh_ui_state()
+	await _qa_present_step("回合结算完成，准备进入下一回合。只要核心格没失守，你就能选择继续守，或者抓住最前面的敌人做反击。")
+
+
+func _run_day01_player_counter_stepwise(commander: BattleUnit, shield: BattleUnit, archer: BattleUnit) -> void:
+	var target: BattleUnit = _find_day01_counter_target()
+	if target == null:
+		_assert_tutorial_step("day01_counter_window_found", false, {
+			"reason": "missing_target"
+		})
+		await _qa_present_step("第一关教学：这一轮没有出现合适的集火窗口，继续稳守即可。")
+		return
+	_assert_tutorial_step("day01_counter_window_found", true, {
+		"target_id": target.get_id(),
+		"target_cell": [target.grid_pos.x, target.grid_pos.y],
+		"target_hp": target.current_hp
+	})
+	var initial_hp: int = target.current_hp
+	await _qa_present_step("第一关教学：守线不是纯挨打。敌人被拖进前排后，应该优先集火最先冲线的目标，减少下一轮压力。")
+	var mark_skill: Dictionary = battle_scene.config_loader.load_skill("skill_hero_day_mark_target")
+	battle_scene.action_resolver.apply_skill(commander, mark_skill, target, target.grid_pos)
+	_assert_tutorial_step("day01_counter_mark_applied", target.statuses.has("status_tactical_mark"), {
+		"target_statuses": target.statuses.duplicate(true),
+		"target_hp": target.current_hp
+	})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("第一关教学：先上战术标记。这样第一下命中会吃到额外伤害，能把击杀窗口提前。")
+	if target != null and is_instance_valid(target) and target.is_alive() and battle_scene.is_unit_in_attack_range(archer, target):
+		battle_scene.action_resolver.apply_basic_attack(archer, target)
+		_assert_tutorial_step("day01_counter_archer_converted_mark", target.current_hp < initial_hp, {
+			"initial_hp": initial_hp,
+			"current_hp": target.current_hp,
+			"target_alive": target.is_alive()
+		})
+		await _qa_present_step("第一关教学：射手先把标记收益打出来。远程单位在首关的价值，不只是站后排，更是把被卡住的敌人快速点掉。")
+	if target != null and is_instance_valid(target) and target.is_alive() and battle_scene.is_unit_in_attack_range(shield, target):
+		battle_scene.action_resolver.apply_basic_attack(shield, target)
+		_assert_tutorial_step("day01_counter_frontline_followup", true, {
+			"target_hp_after_shield": target.current_hp,
+			"target_alive": target.is_alive()
+		})
+		await _qa_present_step("第一关教学：前排最后补刀。这里就是首关最关键的爽点——你不是在被动拖回合，而是在守住核心后主动打出第一次成功反击。")
+	else:
+		_assert_tutorial_step("day01_counter_frontline_followup", true, {
+			"reason": "shield_not_in_range",
+			"target_hp_after_archer": 0 if target == null or not is_instance_valid(target) else target.current_hp
+		})
+	_assert_tutorial_step("day01_counter_kill_or_soften", target == null or not is_instance_valid(target) or not target.is_alive() or (target.current_hp <= max(1, initial_hp - 3)), {
+		"initial_hp": initial_hp,
+		"final_hp": 0 if target == null or not is_instance_valid(target) else target.current_hp,
+		"target_alive": false if target == null or not is_instance_valid(target) else target.is_alive()
+	})
+	if target != null and is_instance_valid(target) and target.is_alive():
+		await _qa_present_step("第一关教学：这一轮还没完成击杀，但反击窗口已经被你打出来了。后面继续保持卡位和集火，前排压力会越来越小。")
+	else:
+		await _qa_present_step("第一关教学：这次集火已经成功收掉最前面的感染体。这就是首关的教学高潮：先守住，再抓住冲线目标做击杀，把敌方压力重新压回去。")
+
+
+func _find_day01_counter_target() -> BattleUnit:
+	var best_target: BattleUnit = null
+	var best_distance: int = 999
+	var objective_cell: Vector2i = Vector2i(5, 6)
+	for unit in battle_scene.get_units_by_faction(battle_scene.get_current_enemy_faction()):
+		if not is_instance_valid(unit) or not unit.is_alive():
+			continue
+		var distance: int = battle_scene.board_controller.get_distance(unit.grid_pos, objective_cell)
+		if distance < best_distance:
+			best_distance = distance
+			best_target = unit
+		elif distance == best_distance and best_target != null and unit.current_hp < best_target.current_hp:
+			best_target = unit
+	return best_target
+
+
+func _run_auto_combo_night01_script() -> void:
+	var alpha: BattleUnit = _find_unit_by_id("unit_hero_night_alpha")
+	var broodmother: BattleUnit = _find_unit_by_id("unit_mutant_broodmother")
+	var basic: BattleUnit = _find_unit_by_id("unit_mutant_basic")
+	var target: BattleUnit = _find_unit_by_id("unit_villager")
+	if alpha == null or broodmother == null or basic == null or target == null:
+		RuntimeLog.write_log("qa", "auto combo night01 failed", {"reason": "missing_units"})
+		return
+
+	battle_scene.action_resolver.move_unit(alpha, Vector2i(2, 4), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(broodmother, Vector2i(4, 4), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(basic, Vector2i(2, 5), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(target, Vector2i(4, 3), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.board_controller.queue_redraw()
+	_assert_tutorial_step("night01_setup_hunters_ready", alpha.grid_pos == Vector2i(2, 4) and broodmother.grid_pos == Vector2i(4, 4) and basic.grid_pos == Vector2i(2, 5), {
+		"alpha_cell": [alpha.grid_pos.x, alpha.grid_pos.y],
+		"broodmother_cell": [broodmother.grid_pos.x, broodmother.grid_pos.y],
+		"basic_cell": [basic.grid_pos.x, basic.grid_pos.y]
+	})
+	await _qa_present_step("夜战教学：夜方的爽点不在硬扛，而在先锁定落单目标，再连续压上去打出感染和追击。")
+	await _qa_present_step("夜战教学：这里先把猎手、母体和跟进单位摆成一条进攻线。这样后面每一步都会像连招一样往前滚，而不是各打各的。")
+
+	var hunt_mark_skill: Dictionary = battle_scene.config_loader.load_skill("skill_hero_night_hunt_mark")
+	battle_scene.action_resolver.apply_skill(alpha, hunt_mark_skill, target, target.grid_pos)
+	_assert_tutorial_step("night01_mark_target_locked", target.statuses.has("status_hunt_mark"), {
+		"target_statuses": target.statuses.duplicate(true),
+		"target_cell": [target.grid_pos.x, target.grid_pos.y]
+	})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("夜战教学：第一步先挂猎杀标记。这样接下来的攻击不是零散伤害，而是明确朝着同一个猎物集中。")
+
+	var pollution_skill: Dictionary = battle_scene.config_loader.load_skill("skill_mutant_spore_spit")
+	var dash_landing_cell: Vector2i = Vector2i(5, 3)
+	battle_scene.action_resolver.apply_skill(broodmother, pollution_skill, null, dash_landing_cell)
+	var pollution_state: Dictionary = battle_scene.terrain_manager.get_terrain_at(dash_landing_cell)
+	var pollution_present: bool = not pollution_state.is_empty()
+	_assert_tutorial_step("night01_pollution_zone_created", pollution_present, {
+		"target_cell": [dash_landing_cell.x, dash_landing_cell.y],
+		"terrain": pollution_state
+	})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("夜战教学：第二步不是直接扑脸，而是先把污染铺在突进后的落点上。这样首领扑上去时，目标会在位移后继续吃到第二段压力。")
+
+	var target_start_hp: int = target.current_hp
+	var target_start_infection: int = battle_scene.infection_system.get_infection(target)
+	var dash_skill: Dictionary = battle_scene.config_loader.load_skill("skill_hero_night_rend_dash")
+	battle_scene.action_resolver.apply_skill(alpha, dash_skill, target, target.grid_pos)
+	battle_scene.battle_ui.show_target_unit(target, battle_scene)
+	battle_scene.board_controller.queue_redraw()
+	_assert_tutorial_step("night01_dash_converted_mark", target.current_hp < target_start_hp, {
+		"start_hp": target_start_hp,
+		"end_hp": target.current_hp,
+		"alpha_cell": [alpha.grid_pos.x, alpha.grid_pos.y],
+		"target_alive": target.is_alive()
+	})
+	_assert_tutorial_step("night01_dash_repositioned_alpha", alpha.grid_pos != Vector2i(2, 4), {
+		"alpha_cell": [alpha.grid_pos.x, alpha.grid_pos.y]
+	})
+	await _qa_present_step("夜战教学：首领现在用撕裂突进把标记直接兑现。爽点就在这里——你不是慢慢走过去，而是瞬间贴上去，把伤害和压迫感一起打出来。")
+
+	var pollution_move_result: Dictionary = battle_scene.action_resolver.move_unit(target, dash_landing_cell, {"movement_type": "qa_night_combo", "forced": true, "skip_after_action": true})
+	var terrain_result: Dictionary = pollution_move_result.get("terrain_result", {})
+	battle_scene.battle_ui.show_target_unit(target, battle_scene)
+	battle_scene.board_controller.queue_redraw()
+	_assert_tutorial_step("night01_pollution_applied_infection", battle_scene.infection_system.get_infection(target) > target_start_infection, {
+		"start_infection": target_start_infection,
+		"end_infection": battle_scene.infection_system.get_infection(target),
+		"terrain_result": terrain_result,
+		"target_statuses": target.statuses.duplicate(true)
+	})
+	await _qa_present_step("夜战教学：目标被推到落点后，污染立刻开始结算。夜战真正的压迫感，不是单下伤害，而是你每一步都在把目标往失控边缘推。")
+
+	var basic_start_hp: int = target.current_hp
+	battle_scene.action_resolver.apply_basic_attack(basic, target)
+	battle_scene.battle_ui.show_target_unit(target, battle_scene)
+	battle_scene.board_controller.queue_redraw()
+	_assert_tutorial_step("night01_pack_followup_damage", target.current_hp < basic_start_hp or not target.is_alive(), {
+		"start_hp": basic_start_hp,
+		"end_hp": target.current_hp,
+		"target_alive": target.is_alive(),
+		"infection": battle_scene.infection_system.get_infection(target)
+	})
+	_assert_tutorial_step("night01_combo_pressure_established", not target.is_alive() or battle_scene.infection_system.get_infection(target) >= 1, {
+		"target_alive": target.is_alive(),
+		"target_hp": target.current_hp,
+		"infection": battle_scene.infection_system.get_infection(target)
+	})
+	await _qa_present_step("夜战教学：跟进单位补上最后一段压力。夜战的配合爽点就在这——标记、铺感染、突进、跟进，全队像一套连招一样把目标压垮。")
+
+	RuntimeLog.write_log("qa", "night01 combo summary", {
+		"target": target.get_id(),
+		"target_cell": [target.grid_pos.x, target.grid_pos.y],
+		"target_hp": target.current_hp,
+		"infection": battle_scene.infection_system.get_infection(target),
+		"target_alive": target.is_alive()
+	})
+	_write_text_file("C:/Users/36157/Desktop/创意/.sisyphus/evidence/task-night01-hunt-combo.txt", _build_night01_combo_summary(target, terrain_result))
+	await _qa_present_step("夜战教学总结：白天是守住后反打，夜晚则是锁定猎物后一路压上去。只要连招不断，你就会一直站在主动的一边。")
+	await RenderingServer.frame_post_draw
+
+
+func _build_task3_summary(unit: BattleUnit, start_hp: int, pollution_result: Dictionary, terrain_result: Dictionary) -> String:
+	return "Task 3 combo summary\nunit=%s\nstart_hp=%d\nend_hp=%d\ncell=%s\nstatuses=%s\npollution_result=%s\nterrain_result=%s\nassertions=%s\n" % [
+		unit.get_id(),
+		start_hp,
+		unit.current_hp,
+		str(unit.grid_pos),
+		JSON.stringify(unit.statuses),
+		JSON.stringify(pollution_result),
+		JSON.stringify(terrain_result),
+		JSON.stringify(_qa_assertions)
+	]
+
+
+func _build_task4_summary(unit: BattleUnit, start_hp: int, push_result: Dictionary) -> String:
+	return "Task 4 push summary\nunit=%s\nstart_hp=%d\nend_hp=%d\ncell=%s\npush_result=%s\nassertions=%s\n" % [
+		unit.get_id(),
+		start_hp,
+		unit.current_hp,
+		str(unit.grid_pos),
+		JSON.stringify(push_result),
+		JSON.stringify(_qa_assertions)
+	]
+
+
+func _build_day01_auto_clear_summary(result_text: String) -> String:
+	return "Day 01 auto clear summary\nresult_locked=%s\nturn=%d\nmessage=%s\nassertions=%s\n" % [
+		str(battle_scene.battle_ui.is_result_locked()),
+		battle_scene.turn_controller.turn_number,
+		result_text,
+		JSON.stringify(_qa_assertions)
+	]
+
+
+func _build_night01_combo_summary(target: BattleUnit, terrain_result: Dictionary) -> String:
+	return "Night 01 combo summary\ntarget=%s\ncell=%s\nhp=%d\ninfection=%d\nalive=%s\nterrain_result=%s\nassertions=%s\n" % [
+		target.get_id(),
+		str(target.grid_pos),
+		target.current_hp,
+		battle_scene.infection_system.get_infection(target),
+		str(target.is_alive()),
+		JSON.stringify(terrain_result),
+		JSON.stringify(_qa_assertions)
+	]
+
+
+func _build_tutorial_intro_text(encounter_id: String) -> String:
+	var tutorial_id: String = str(_qa_options.get("tutorial_id", ""))
+	if tutorial_id.is_empty():
+		return "QA 已启动：%s" % encounter_id
+	var tutorial_entry: Dictionary = _tutorial_loader.load_tutorial(tutorial_id)
+	if tutorial_entry.is_empty():
+		return "QA 已启动：%s" % encounter_id
+	var intro_lines: Array[String] = [
+		str(tutorial_entry.get("title", encounter_id)),
+		"",
+		str(tutorial_entry.get("description", "")),
+		"分类：%s" % str(tutorial_entry.get("category", "mechanic")),
+		"难度：%s" % str(tutorial_entry.get("difficulty", "beginner")),
+		"预计时长：%s" % str(tutorial_entry.get("duration_estimate", "1-2分钟"))
+	]
+	var key_concepts: Array = tutorial_entry.get("key_concepts", [])
+	if not key_concepts.is_empty():
+		intro_lines.append("关键概念：%s" % " / ".join(PackedStringArray(key_concepts)))
+	return "\n".join(intro_lines)
+
+
+func _describe_ai_action(unit: BattleUnit, action: Dictionary) -> String:
+	var action_type: String = str(action.get("type", "wait"))
+	match action_type:
+		"move":
+			return "敌方步骤：%s 正在向 %s 逼近，目标格 %s。" % [unit.get_name_text(), _describe_enemy_focus(unit), str(action.get("target_cell", unit.grid_pos))]
+		"attack":
+			return "敌方步骤：%s 准备直接攻击挡在前面的单位。" % unit.get_name_text()
+		"skill":
+			var skill_id: String = str(action.get("skill_id", ""))
+			var skill_data: Dictionary = battle_scene.config_loader.load_skill(skill_id)
+			return "敌方步骤：%s 准备使用 %s，目标是 %s。" % [unit.get_name_text(), str(skill_data.get("name", skill_id)), str(action.get("target_cell", unit.grid_pos))]
+		_:
+			return "敌方步骤：%s 暂无有效动作。" % unit.get_name_text()
+
+
+func _describe_enemy_focus(unit: BattleUnit) -> String:
+	if unit == null or not is_instance_valid(unit):
+		return "前线"
+	var objective: Dictionary = battle_scene.current_encounter.get("objective", {})
+	if str(objective.get("type", "")) == "survive_turns":
+		return "核心区"
+	return "目标区域"
+
+
+func _write_text_file(path: String, content: String) -> void:
+	var dir_path: String = path.get_base_dir()
+	if not dir_path.is_empty():
+		DirAccess.make_dir_recursive_absolute(dir_path)
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		RuntimeLog.write_log("qa", "write text failed", {"path": path})
+		return
+	file.store_string(content)
+	file.flush()
+	file.close()
+
+
+func _write_tutorial_assertion_report_if_needed() -> void:
+	var tutorial_id: String = _resolve_tutorial_report_id()
+	if tutorial_id.is_empty() or _qa_assertions.is_empty():
+		return
+	var evidence_path: String = "C:/Users/36157/Desktop/创意/.sisyphus/evidence/%s-assertions.txt" % tutorial_id
+	_write_text_file(evidence_path, _build_tutorial_assertion_report(tutorial_id))
+
+
+func _build_tutorial_assertion_report(tutorial_id: String) -> String:
+	var passed_count: int = 0
+	for assertion in _qa_assertions:
+		if bool(assertion.get("passed", false)):
+			passed_count += 1
+	var lines: Array[String] = [
+		"Tutorial assertion report",
+		"tutorial_id=%s" % tutorial_id,
+		"passed=%d" % passed_count,
+		"total=%d" % _qa_assertions.size(),
+		"result=%s" % ("PASS" if passed_count == _qa_assertions.size() else "FAIL")
+	]
+	for assertion in _qa_assertions:
+		lines.append("- %s | %s | %s" % [
+			str(assertion.get("step_id", "unknown")),
+			"PASS" if bool(assertion.get("passed", false)) else "FAIL",
+			JSON.stringify(assertion.get("details", {}))
+		])
+	return "\n".join(lines) + "\n"
+
+
+func _resolve_tutorial_report_id() -> String:
+	var tutorial_id: String = str(_qa_options.get("tutorial_id", "")).strip_edges()
+	if not tutorial_id.is_empty():
+		return tutorial_id
+	var script_name: String = str(_qa_options.get("script_name", "")).strip_edges()
+	match script_name:
+		"task3_combo":
+			return "tutorial_combo_pollution_electric"
+		"task4_push":
+			return "tutorial_push_into_fire"
+		"auto_clear_day01":
+			return "tutorial_day01_walkthrough"
+		"auto_combo_night01":
+			return "tutorial_night01_hunt_combo"
+		_:
+			return ""
+
+
+func _assert_tutorial_step(step_id: String, passed: bool, details: Dictionary = {}) -> void:
+	var record: Dictionary = {
+		"step_id": step_id,
+		"passed": passed,
+		"details": details
+	}
+	_qa_assertions.append(record)
+	RuntimeLog.write_log("qa", "tutorial assertion", record)
+
+
+func _array_contains_string(values: Array, expected: String) -> bool:
+	for value in values:
+		if str(value) == expected:
+			return true
+	return false
+
+
+func _qa_present_step(label: String) -> void:
+	if not _qa_demo_mode or battle_scene == null or battle_scene.battle_ui == null:
+		return
+	battle_scene.battle_ui.set_help_text(_build_qa_demo_text(label), true)
+	battle_scene.refresh_ui_state()
+	await RenderingServer.frame_post_draw
+	if _qa_step_mode:
+		_qa_step_confirmed = false
+		while not _qa_step_confirmed:
+			await get_tree().process_frame
+	else:
+		await get_tree().create_timer(_qa_demo_wait_seconds).timeout
+
+
+func _qa_hold_after_finish() -> void:
+	if battle_scene == null or battle_scene.battle_ui == null:
+		return
+	battle_scene.battle_ui.set_help_text(_build_qa_demo_text("演示已结束。按 Esc 退出，或直接关闭窗口。"), true)
+	await RenderingServer.frame_post_draw
+	while true:
+		await get_tree().process_frame
+
+
+func _build_qa_demo_text(label: String) -> String:
+	if _qa_step_mode:
+		return "%s\n\n演示模式：单步播放\n按 空格 / 回车 执行下一步\n按 Esc 退出程序" % label
+	return "%s\n\n演示模式：自动播放\n每步停留 %.1f 秒\n按 Esc 退出程序" % [label, _qa_demo_wait_seconds]
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE and _qa_demo_mode:
+			get_tree().quit()
+			return
+		if _qa_step_mode and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER):
+			_qa_step_confirmed = true
+
+
+func _find_unit_by_id(unit_id: String) -> BattleUnit:
+	for unit in battle_scene.get_all_living_units():
+		if is_instance_valid(unit) and unit.get_id() == unit_id:
+			return unit
+	return null

@@ -1,0 +1,15 @@
+{
+  "id": "skill_human_electric_trap",
+  "name": "电网部署",
+  "owner_faction": "human",
+  "target_type": "tile",
+  "range": 2,
+  "area_pattern": "single",
+  "cooldown": 3,
+  "spawn_terrain": [
+    {
+      "terrain_id": "terrain_electric_trap",
+      "duration": 2
+    }
+  ]
+}

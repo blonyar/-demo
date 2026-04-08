@@ -1,0 +1,6 @@
+{
+  "id": "status_critical_infection",
+  "name": "濒危感染",
+  "kind": "debuff",
+  "duration": 2
+}

@@ -1,0 +1,8 @@
+{
+  "id": "terrain_pollution_slot",
+  "name": "污染热点",
+  "tile_type": "hint_tile",
+  "walkable": true,
+  "duration": 0,
+  "visual_id": "tile_pollution_slot_a"
+}

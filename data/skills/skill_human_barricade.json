@@ -1,0 +1,15 @@
+{
+  "id": "skill_human_barricade",
+  "name": "路障部署",
+  "owner_faction": "human",
+  "target_type": "tile",
+  "range": 2,
+  "area_pattern": "single",
+  "cooldown": 2,
+  "spawn_terrain": [
+    {
+      "terrain_id": "terrain_barricade",
+      "duration": 3
+    }
+  ]
+}

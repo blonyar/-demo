@@ -1,0 +1,8 @@
+{
+  "id": "terrain_barricade",
+  "name": "路障",
+  "tile_type": "blocking_temp",
+  "walkable": false,
+  "duration": 3,
+  "visual_id": "tile_barricade_a"
+}

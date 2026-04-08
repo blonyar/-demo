@@ -1,0 +1,15 @@
+{
+  "id": "skill_mutant_spore_spit",
+  "name": "孢子喷吐",
+  "owner_faction": "mutant",
+  "target_type": "tile",
+  "range": 3,
+  "area_pattern": "single",
+  "cooldown": 2,
+  "spawn_terrain": [
+    {
+      "terrain_id": "terrain_pollution",
+      "duration": 2
+    }
+  ]
+}

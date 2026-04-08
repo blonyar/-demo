@@ -1,0 +1,13 @@
+{
+  "id": "tutorial_day01_walkthrough",
+  "title": "第一关防守通关演示",
+  "description": "展示如何先用盾卫站住核心格，再抓住最先冲线的先头感染体完成一次集火击杀，最后稳住白天 3 回合。",
+  "category": "walkthrough",
+  "difficulty": "beginner",
+  "duration_estimate": "2分钟",
+  "key_concepts": ["核心防守", "战术标记", "警戒射击", "集火反击"],
+  "prerequisites": [],
+  "encounter_id": "encounter_day_01",
+  "script_name": "auto_clear_day01",
+  "step_delay": 1.0
+}

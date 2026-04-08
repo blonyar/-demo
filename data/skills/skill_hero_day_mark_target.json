@@ -1,0 +1,17 @@
+{
+  "id": "skill_hero_day_mark_target",
+  "name": "战术标记",
+  "owner_faction": "human",
+  "target_type": "unit",
+  "target_filter": "enemy",
+  "range": 4,
+  "area_pattern": "single",
+  "cooldown": 2,
+  "apply_status": [
+    {
+      "status_id": "status_tactical_mark",
+      "duration": 1,
+      "value": 1
+    }
+  ]
+}

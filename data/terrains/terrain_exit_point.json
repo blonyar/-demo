@@ -1,0 +1,8 @@
+{
+  "id": "terrain_exit_point",
+  "name": "撤离点",
+  "tile_type": "objective",
+  "walkable": true,
+  "duration": 0,
+  "visual_id": "tile_exit_point_a"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "unit_hero_day_commander",
+  "name": "守备指挥官",
+  "faction": "human",
+  "is_hero": true,
+  "max_hp": 9,
+  "move": 3,
+  "attack": {
+    "range_min": 1,
+    "range_max": 1,
+    "damage": 2,
+    "damage_type": "physical"
+  },
+  "skills": [
+    "skill_hero_day_command_move",
+    "skill_hero_day_mark_target"
+  ],
+  "ai_type": "player_controlled"
+}

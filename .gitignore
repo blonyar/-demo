@@ -1,0 +1,4 @@
+.godot/
+runtime_logs/
+*.tmp
+Thumbs.db

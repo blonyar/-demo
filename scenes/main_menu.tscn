@@ -1,0 +1,204 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -210.0
+offset_right = 260.0
+offset_bottom = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "Status Chain Tactics"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="Panel/VBoxContainer"]
+layout_mode = 2
+text = "白天守卫 / 夜晚感染"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="Panel/VBoxContainer"]
+layout_mode = 2
+text = "开始游戏"
+
+[node name="ContinueButton" type="Button" parent="Panel/VBoxContainer"]
+layout_mode = 2
+text = "继续上次关卡"
+
+[node name="TutorialDemoButton" type="Button" parent="Panel/VBoxContainer"]
+layout_mode = 2
+text = "观看教学演示"
+
+[node name="SettingsButton" type="Button" parent="Panel/VBoxContainer"]
+layout_mode = 2
+text = "设置"
+
+[node name="QuitButton" type="Button" parent="Panel/VBoxContainer"]
+layout_mode = 2
+text = "退出"
+
+[node name="StatusLabel" type="Label" parent="Panel/VBoxContainer"]
+layout_mode = 2
+autowrap_mode = 3
+horizontal_alignment = 1
+text = ""
+theme_override_colors/font_color = Color(0.76, 0.18, 0.18, 1)
+
+[node name="LevelSelectPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -220.0
+offset_right = 280.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="LevelSelectPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="LevelTitleLabel" type="Label" parent="LevelSelectPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "选择关卡"
+horizontal_alignment = 1
+
+[node name="LevelHintLabel" type="Label" parent="LevelSelectPanel/VBoxContainer"]
+layout_mode = 2
+text = "先做白天第一关与夜晚第一关验证，第二组为占位内容"
+horizontal_alignment = 1
+
+[node name="StartDayButton" type="Button" parent="LevelSelectPanel/VBoxContainer"]
+layout_mode = 2
+text = "白天第一关"
+
+[node name="StartNightButton" type="Button" parent="LevelSelectPanel/VBoxContainer"]
+layout_mode = 2
+text = "夜晚第一关"
+
+[node name="StartDayTwoButton" type="Button" parent="LevelSelectPanel/VBoxContainer"]
+layout_mode = 2
+text = "白天第二关"
+
+[node name="StartNightTwoButton" type="Button" parent="LevelSelectPanel/VBoxContainer"]
+layout_mode = 2
+text = "夜晚第二关"
+
+[node name="BackToMainButton" type="Button" parent="LevelSelectPanel/VBoxContainer"]
+layout_mode = 2
+text = "返回"
+
+[node name="LevelStatusLabel" type="Label" parent="LevelSelectPanel/VBoxContainer"]
+layout_mode = 2
+autowrap_mode = 3
+horizontal_alignment = 1
+text = ""
+theme_override_colors/font_color = Color(0.76, 0.18, 0.18, 1)
+
+[node name="TutorialPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -230.0
+offset_right = 300.0
+offset_bottom = 230.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TutorialPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="TutorialTitleLabel" type="Label" parent="TutorialPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "教学演示"
+horizontal_alignment = 1
+
+[node name="TutorialHintLabel" type="Label" parent="TutorialPanel/VBoxContainer"]
+layout_mode = 2
+text = "查看官方推荐打法与机制演示。进入后会自动慢放，可按 Esc 退出。"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="TutorialList" type="VBoxContainer" parent="TutorialPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TutorialTemplateButton" type="Button" parent="TutorialPanel/VBoxContainer/TutorialList"]
+visible = false
+layout_mode = 2
+text = "教学条目模板"
+
+[node name="TutorialBackButton" type="Button" parent="TutorialPanel/VBoxContainer"]
+layout_mode = 2
+text = "返回"
+
+[node name="TutorialStatusLabel" type="Label" parent="TutorialPanel/VBoxContainer"]
+layout_mode = 2
+autowrap_mode = 3
+horizontal_alignment = 1
+text = ""
+theme_override_colors/font_color = Color(0.76, 0.18, 0.18, 1)
+theme_override_font_sizes/font_size = 15

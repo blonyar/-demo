@@ -1,0 +1,8 @@
+{
+  "id": "terrain_wall",
+  "name": "墙体",
+  "tile_type": "wall",
+  "walkable": false,
+  "duration": 0,
+  "visual_id": "tile_wall_a"
+}

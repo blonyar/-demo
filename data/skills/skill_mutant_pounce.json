@@ -1,0 +1,12 @@
+{
+  "id": "skill_mutant_pounce",
+  "name": "扑袭",
+  "owner_faction": "mutant",
+  "target_type": "unit",
+  "target_filter": "enemy",
+  "range": 2,
+  "area_pattern": "single",
+  "cooldown": 2,
+  "damage": 2,
+  "self_move_to_target": true
+}

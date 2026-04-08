@@ -1,0 +1,8 @@
+{
+  "id": "terrain_objective_core",
+  "name": "核心区域",
+  "tile_type": "objective",
+  "walkable": true,
+  "duration": 0,
+  "visual_id": "tile_objective_core_a"
+}

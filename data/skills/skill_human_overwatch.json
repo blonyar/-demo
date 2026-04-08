@@ -1,0 +1,16 @@
+{
+  "id": "skill_human_overwatch",
+  "name": "警戒射击",
+  "owner_faction": "human",
+  "target_type": "self",
+  "range": 4,
+  "area_pattern": "line",
+  "cooldown": 2,
+  "apply_status": [
+    {
+      "status_id": "status_overwatch_ready",
+      "duration": 1,
+      "value": 1
+    }
+  ]
+}

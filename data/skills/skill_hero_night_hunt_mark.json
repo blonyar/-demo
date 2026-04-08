@@ -1,0 +1,17 @@
+{
+  "id": "skill_hero_night_hunt_mark",
+  "name": "猎杀标记",
+  "owner_faction": "mutant",
+  "target_type": "unit",
+  "target_filter": "enemy",
+  "range": 4,
+  "area_pattern": "single",
+  "cooldown": 2,
+  "apply_status": [
+    {
+      "status_id": "status_hunt_mark",
+      "duration": 1,
+      "value": 1
+    }
+  ]
+}

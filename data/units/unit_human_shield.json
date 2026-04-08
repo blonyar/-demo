@@ -1,0 +1,17 @@
+{
+  "id": "unit_human_shield",
+  "name": "盾卫",
+  "faction": "human",
+  "max_hp": 10,
+  "move": 3,
+  "attack": {
+    "range_min": 1,
+    "range_max": 1,
+    "damage": 2,
+    "damage_type": "physical"
+  },
+  "skills": [
+    "skill_human_shield_bash"
+  ],
+  "ai_type": "frontline_hold"
+}

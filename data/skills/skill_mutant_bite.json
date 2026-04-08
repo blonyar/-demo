@@ -1,0 +1,18 @@
+{
+  "id": "skill_mutant_bite",
+  "name": "咬伤",
+  "owner_faction": "mutant",
+  "target_type": "unit",
+  "target_filter": "enemy",
+  "range": 1,
+  "area_pattern": "single",
+  "cooldown": 0,
+  "damage": 1,
+  "apply_status": [
+    {
+      "status_id": "status_infection_stack",
+      "duration": 99,
+      "value": 1
+    }
+  ]
+}

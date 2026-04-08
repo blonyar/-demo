@@ -1,0 +1,19 @@
+{
+  "id": "unit_hero_night_alpha",
+  "name": "特种变异体首领",
+  "faction": "mutant",
+  "is_hero": true,
+  "max_hp": 9,
+  "move": 4,
+  "attack": {
+    "range_min": 1,
+    "range_max": 1,
+    "damage": 2,
+    "damage_type": "physical"
+  },
+  "skills": [
+    "skill_hero_night_rend_dash",
+    "skill_hero_night_hunt_mark"
+  ],
+  "ai_type": "player_controlled"
+}

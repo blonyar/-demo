@@ -1,0 +1,8 @@
+{
+  "id": "terrain_floor",
+  "name": "普通地面",
+  "tile_type": "floor",
+  "walkable": true,
+  "duration": 0,
+  "visual_id": "tile_floor_a"
+}

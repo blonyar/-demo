@@ -1,0 +1,473 @@
+extends Control
+class_name BattleUI
+
+
+signal end_turn_requested
+signal undo_requested
+signal redo_requested
+signal restart_requested
+signal back_to_menu_requested
+signal next_stage_requested
+signal skill_selected(skill_id: String)
+
+@onready var phase_label: Label = $TopBar/HeaderMargin/HeaderVBox/PhaseLabel
+@onready var turn_label: Label = $TopBar/HeaderMargin/HeaderVBox/TurnLabel
+@onready var objective_label: Label = $TopBar/HeaderMargin/HeaderVBox/ObjectiveLabel
+@onready var inspect_panel: Panel = $InspectPanel
+@onready var inspect_title_label: Label = $InspectPanel/UnitInfoPanel/InspectTitleLabel
+@onready var unit_name_label: Label = $InspectPanel/UnitInfoPanel/UnitNameLabel
+@onready var hp_label: Label = $InspectPanel/UnitInfoPanel/HpLabel
+@onready var status_label: Label = $InspectPanel/UnitInfoPanel/StatusLabel
+@onready var tactical_label: Label = $InspectPanel/UnitInfoPanel/TacticalLabel
+@onready var intent_label: Label = $InspectPanel/UnitInfoPanel/IntentLabel
+@onready var skill_section_label: Label = $InspectPanel/UnitInfoPanel/SkillSectionLabel
+@onready var skill_list_label: Label = $InspectPanel/UnitInfoPanel/SkillListLabel
+@onready var selected_skill_label: Label = $InspectPanel/UnitInfoPanel/SelectedSkillLabel
+@onready var message_label: Label = $InfoPanel/InfoMargin/InfoVBox/MessageLabel
+@onready var help_label: Label = $InfoPanel/InfoMargin/InfoVBox/HelpLabel
+@onready var skill_button_1: Button = $InspectPanel/UnitInfoPanel/SkillButtons/SkillButton1
+@onready var skill_button_2: Button = $InspectPanel/UnitInfoPanel/SkillButtons/SkillButton2
+@onready var end_turn_button: Button = $ActionPanel/ActionMargin/Buttons/EndTurnButton
+@onready var undo_button: Button = $ActionPanel/ActionMargin/Buttons/HistoryRow/UndoButton
+@onready var redo_button: Button = $ActionPanel/ActionMargin/Buttons/HistoryRow/RedoButton
+@onready var pause_menu: Panel = $PauseMenu
+@onready var pause_title_label: Label = $PauseMenu/VBoxContainer/PauseTitleLabel
+@onready var resume_button: Button = $PauseMenu/VBoxContainer/ResumeButton
+@onready var pause_restart_button: Button = $PauseMenu/VBoxContainer/PauseRestartButton
+@onready var pause_back_button: Button = $PauseMenu/VBoxContainer/PauseBackButton
+@onready var result_overlay: ColorRect = $ResultOverlay
+@onready var result_title_label: Label = $ResultOverlay/ResultPanel/VBoxContainer/ResultTitleLabel
+@onready var result_message_label: Label = $ResultOverlay/ResultPanel/VBoxContainer/ResultMessageLabel
+@onready var result_score_label: Label = $ResultOverlay/ResultPanel/VBoxContainer/ResultScoreLabel
+@onready var result_retry_button: Button = $ResultOverlay/ResultPanel/VBoxContainer/ResultButtons/ResultRetryButton
+@onready var result_next_button: Button = $ResultOverlay/ResultPanel/VBoxContainer/ResultButtons/ResultNextButton
+@onready var result_menu_button: Button = $ResultOverlay/ResultPanel/VBoxContainer/ResultButtons/ResultMenuButton
+
+var current_skill_ids: Array = []
+var _current_phase: String = "day"
+var _selected_skill_id: String = ""
+var _default_help_text: String = ""
+
+var move_cells: Array[Vector2i] = []
+var _result_locked: bool = false
+var _inspected_unit: BattleUnit = null
+
+
+func _ready() -> void:
+	end_turn_button.pressed.connect(func() -> void: emit_signal("end_turn_requested"))
+	undo_button.pressed.connect(func() -> void: emit_signal("undo_requested"))
+	redo_button.pressed.connect(func() -> void: emit_signal("redo_requested"))
+	skill_button_1.pressed.connect(func() -> void: _emit_skill_by_index(0))
+	skill_button_2.pressed.connect(func() -> void: _emit_skill_by_index(1))
+	resume_button.pressed.connect(close_pause_menu)
+	pause_restart_button.pressed.connect(func() -> void: emit_signal("restart_requested"))
+	pause_back_button.pressed.connect(func() -> void: emit_signal("back_to_menu_requested"))
+	result_retry_button.pressed.connect(func() -> void: emit_signal("restart_requested"))
+	result_next_button.pressed.connect(func() -> void: emit_signal("next_stage_requested"))
+	result_menu_button.pressed.connect(func() -> void: emit_signal("back_to_menu_requested"))
+	pause_menu.visible = false
+	result_overlay.visible = false
+	inspect_panel.visible = false
+	skill_section_label.visible = false
+	selected_skill_label.visible = false
+	set_skill_buttons([])
+	_apply_localized_static_texts()
+
+
+func set_phase(phase_name: String) -> void:
+	_current_phase = phase_name
+	phase_label.text = Loc.tr_text("ui.phase_day") if phase_name == "day" else Loc.tr_text("ui.phase_night")
+	phase_label.visible = false
+
+
+func set_turn_text(turn_number: int, side: String, objective_text: String = "") -> void:
+	var side_text: String = Loc.tr_text("ui.side_human") if side == "human" else Loc.tr_text("ui.side_mutant")
+	var phase_text: String = Loc.tr_text("ui.phase_day") if _current_phase == "day" else Loc.tr_text("ui.phase_night")
+	turn_label.text = "%s · %s" % [phase_text, Loc.tr_text("ui.turn_line") % [turn_number, side_text]]
+
+
+func set_objective_text(text: String) -> void:
+	objective_label.text = text
+
+
+func show_selected_unit(unit: BattleUnit, battle_controller: BattleController = null) -> void:
+	_inspected_unit = unit
+	inspect_panel.visible = true
+	inspect_title_label.text = Loc.tr_text("ui.inspect_title_selected")
+	unit_name_label.text = Loc.get_unit_name(unit.unit_data)
+	hp_label.text = Loc.tr_text("ui.hp_line") % [unit.current_hp, unit.move_points_remaining, unit.get_move(), (Loc.tr_text("ui.acted_yes") if unit.has_acted else Loc.tr_text("ui.acted_no"))]
+	status_label.text = "%s\n%s" % [_build_status_text(unit), _build_tile_text(unit, battle_controller)]
+	tactical_label.text = _build_tactical_text(unit, battle_controller)
+	intent_label.text = _build_intent_text(unit, battle_controller)
+	skill_section_label.visible = true
+	selected_skill_label.text = _build_selected_skill_display({})
+	selected_skill_label.visible = true
+	help_label.text = Loc.tr_text("ui.help_skill_pick")
+	help_label.visible = true
+
+
+func refresh_unit_panel(unit: BattleUnit, battle_controller: BattleController = null) -> void:
+	if unit == null or not is_instance_valid(unit):
+		_inspected_unit = null
+		inspect_panel.visible = false
+		inspect_title_label.text = Loc.tr_text("ui.inspect_title_selected")
+		unit_name_label.text = ""
+		hp_label.text = ""
+		status_label.text = ""
+		tactical_label.text = ""
+		intent_label.text = ""
+		skill_section_label.visible = false
+		_selected_skill_id = ""
+		selected_skill_label.visible = false
+		skill_list_label.text = ""
+		set_skill_buttons([])
+		return
+	show_selected_unit(unit, battle_controller)
+
+
+func show_skill_list(skill_ids: Array) -> void:
+	current_skill_ids = skill_ids.duplicate()
+	skill_section_label.visible = not skill_ids.is_empty()
+	skill_list_label.text = ""
+	set_skill_buttons(current_skill_ids)
+	help_label.text = Loc.tr_text("ui.help_skill_pick") if not skill_ids.is_empty() else ""
+	help_label.visible = not skill_ids.is_empty()
+
+
+func show_selected_skill(skill_data: Dictionary) -> void:
+	_selected_skill_id = str(skill_data.get("id", ""))
+	selected_skill_label.text = _build_selected_skill_display(skill_data)
+	selected_skill_label.visible = true
+	help_label.text = _build_skill_targeting_help(skill_data)
+	help_label.visible = true
+	_refresh_skill_button_selection()
+
+
+func show_target_unit(unit: BattleUnit, battle_controller: BattleController = null) -> void:
+	_inspected_unit = unit
+	inspect_panel.visible = true
+	inspect_title_label.text = Loc.tr_text("ui.inspect_title_hover")
+	var extra: String = ""
+	if unit.statuses.has("status_infection_stack"):
+		extra = Loc.tr_text("ui.target_infection") % unit.statuses["status_infection_stack"].get("value", 0)
+	unit_name_label.text = Loc.get_unit_name(unit.unit_data)
+	hp_label.text = "HP: %d%s" % [unit.current_hp, extra]
+	status_label.text = "%s\n%s" % [_build_status_text(unit), _build_tile_text(unit, battle_controller)]
+	tactical_label.text = _build_tactical_text(unit, battle_controller)
+	intent_label.text = _build_intent_text(unit, battle_controller)
+	skill_section_label.visible = false
+	_selected_skill_id = ""
+	selected_skill_label.text = "%s\n%s" % [Loc.tr_text("ui.target_danger") % _build_threat_text(unit, battle_controller), _build_threat_stack_text(unit, battle_controller)]
+	selected_skill_label.visible = true
+	skill_list_label.text = ""
+	set_skill_buttons([])
+	help_label.text = Loc.tr_text("ui.help_enemy_intent")
+	help_label.visible = true
+
+
+func clear_selection_info() -> void:
+	inspect_panel.visible = false
+	unit_name_label.text = ""
+	hp_label.text = ""
+	status_label.text = ""
+	tactical_label.text = ""
+	intent_label.text = ""
+	selected_skill_label.text = ""
+	selected_skill_label.visible = false
+	skill_list_label.text = ""
+	skill_section_label.visible = false
+	_selected_skill_id = ""
+	current_skill_ids.clear()
+	inspect_title_label.text = Loc.tr_text("ui.inspect_title_selected")
+	set_skill_buttons([])
+	_restore_default_help_text()
+
+
+func clear_messages() -> void:
+	message_label.text = ""
+	_result_locked = false
+	result_overlay.visible = false
+	_default_help_text = ""
+	help_label.text = ""
+	help_label.visible = false
+
+
+func show_move_cells(cells: Array[Vector2i]) -> void:
+	move_cells = cells
+
+
+func show_result(victory: bool, message: String, score_text: String = "", has_next_stage: bool = false) -> void:
+	_result_locked = true
+	result_overlay.visible = true
+	result_title_label.text = Loc.tr_text("ui.result_victory") if victory else Loc.tr_text("ui.result_defeat")
+	result_message_label.text = message
+	result_score_label.text = Loc.tr_text("ui.result_score") % score_text
+	result_score_label.visible = not score_text.is_empty()
+	result_next_button.visible = victory and has_next_stage
+	message_label.text = ("胜利：" if victory else "失败：") + message
+	set_help_text(Loc.tr_text("ui.result_help"), true)
+
+
+func set_message(text: String) -> void:
+	message_label.text = text
+
+
+func get_message_text() -> String:
+	return message_label.text
+
+
+func set_help_text(text: String, persist_as_default: bool = false) -> void:
+	var trimmed_text: String = text.strip_edges()
+	if persist_as_default:
+		_default_help_text = trimmed_text
+	help_label.text = trimmed_text
+	help_label.visible = not trimmed_text.is_empty()
+
+
+func clear_default_help_text() -> void:
+	_default_help_text = ""
+	help_label.text = ""
+	help_label.visible = false
+
+
+func set_undo_enabled(value: bool) -> void:
+	undo_button.disabled = not value
+
+
+func set_redo_enabled(value: bool) -> void:
+	redo_button.disabled = not value
+
+
+func set_skill_buttons(skill_ids: Array) -> void:
+	var buttons: Array[Button] = [skill_button_1, skill_button_2]
+	for i in range(buttons.size()):
+		if i < skill_ids.size():
+			buttons[i].visible = true
+			buttons[i].disabled = false
+			buttons[i].text = "%d. %s" % [i + 1, Loc.tr_text("skill.%s" % str(skill_ids[i]), str(skill_ids[i]))]
+		else:
+			buttons[i].visible = false
+			buttons[i].disabled = true
+			buttons[i].text = ""
+	_refresh_skill_button_selection()
+
+
+func toggle_pause_menu() -> void:
+	pause_menu.visible = not pause_menu.visible
+
+
+func close_pause_menu() -> void:
+	pause_menu.visible = false
+
+
+func is_pause_menu_open() -> bool:
+	return pause_menu.visible
+
+
+func _emit_skill_by_index(index: int) -> void:
+	if index < 0 or index >= current_skill_ids.size():
+		return
+	emit_signal("skill_selected", str(current_skill_ids[index]))
+
+
+func _refresh_skill_button_selection() -> void:
+	var buttons: Array[Button] = [skill_button_1, skill_button_2]
+	for i in range(buttons.size()):
+		var button: Button = buttons[i]
+		if not button.visible:
+			button.modulate = Color(1, 1, 1, 1)
+			button.scale = Vector2.ONE
+			continue
+		var is_selected: bool = i < current_skill_ids.size() and str(current_skill_ids[i]) == _selected_skill_id and not _selected_skill_id.is_empty()
+		button.modulate = Color(1.0, 0.84, 0.28, 1.0) if is_selected else Color(1, 1, 1, 1)
+		button.scale = Vector2(1.02, 1.02) if is_selected else Vector2.ONE
+		if i < current_skill_ids.size():
+			var skill_name: String = Loc.tr_text("skill.%s" % str(current_skill_ids[i]), str(current_skill_ids[i]))
+			button.text = Loc.tr_text("ui.skill_selected_badge") % skill_name if is_selected else "%d. %s" % [i + 1, skill_name]
+
+
+func is_result_locked() -> bool:
+	return _result_locked
+
+
+func _build_status_text(unit: BattleUnit) -> String:
+	if unit.statuses.is_empty():
+		return Loc.tr_text("ui.status_none")
+	var lines: Array[String] = []
+	for status_id in unit.statuses.keys():
+		var info: Dictionary = unit.statuses[status_id]
+		lines.append(Loc.tr_text("ui.status_format") % [Loc.get_status_name(str(status_id)), info.get("value", 0), info.get("duration", 0)])
+	return "\n".join(lines)
+
+
+func _build_tactical_text(unit: BattleUnit, battle_controller: BattleController) -> String:
+	var faction_text: String = Loc.tr_text("ui.side_human")
+	match unit.get_faction():
+		"mutant":
+			faction_text = Loc.tr_text("ui.side_mutant")
+		"neutral":
+			faction_text = Loc.get_unit_name(unit.unit_data)
+	var cover_text: String = Loc.tr_text("ui.cover_none")
+	if battle_controller != null and battle_controller.board_controller != null:
+		var enemy_faction: String = "mutant" if unit.get_faction() != "mutant" else "human"
+		var cover_level: int = 0
+		for other_unit in battle_controller.get_units_by_faction(enemy_faction):
+			if not is_instance_valid(other_unit):
+				continue
+			cover_level = max(cover_level, battle_controller.board_controller.get_cover_level(other_unit.grid_pos, unit.grid_pos))
+		if cover_level == 1:
+			cover_text = Loc.tr_text("ui.cover_half")
+		elif cover_level >= 2:
+			cover_text = Loc.tr_text("ui.cover_full")
+	var infection_value: int = 0
+	if unit.statuses.has("status_infection_stack"):
+		infection_value = int(unit.statuses["status_infection_stack"].get("value", 0))
+	var combo_hint: String = _build_combo_hint_text(unit.grid_pos, battle_controller)
+	return "%s\n%s" % [Loc.tr_text("ui.inspect_tactical") % [faction_text, cover_text, infection_value], Loc.tr_text("ui.inspect_combo") % combo_hint]
+
+
+func _build_intent_text(unit: BattleUnit, battle_controller: BattleController) -> String:
+	if battle_controller == null:
+		return Loc.tr_text("ui.inspect_intent") % Loc.tr_text("ui.intent_panel_none")
+	for intent in battle_controller.enemy_intents.values():
+		var target_cell_variant: Variant = intent.get("target_cell", null)
+		if target_cell_variant == null:
+			continue
+		var target_cell: Vector2i = target_cell_variant as Vector2i
+		if target_cell != unit.grid_pos:
+			continue
+		var intent_type: String = str(intent.get("type", "wait"))
+		var intent_text: String = Loc.tr_text("ui.intent_panel_none")
+		match intent_type:
+			"attack":
+				intent_text = Loc.tr_text("ui.intent_panel_attack")
+			"skill":
+				intent_text = Loc.tr_text("ui.intent_panel_skill")
+			"move":
+				intent_text = Loc.tr_text("ui.intent_panel_move")
+		return Loc.tr_text("ui.inspect_intent") % intent_text
+	return Loc.tr_text("ui.inspect_intent") % Loc.tr_text("ui.intent_panel_none")
+
+
+func _build_threat_text(unit: BattleUnit, battle_controller: BattleController) -> String:
+	if battle_controller == null:
+		return Loc.tr_text("ui.intent_none")
+	var incoming: Array[String] = []
+	for intent in battle_controller.enemy_intents.values():
+		var target_cell_variant: Variant = intent.get("target_cell", null)
+		if target_cell_variant == null:
+			continue
+		var target_cell: Vector2i = target_cell_variant as Vector2i
+		if target_cell != unit.grid_pos:
+			continue
+		match str(intent.get("type", "wait")):
+			"attack":
+				incoming.append(Loc.tr_text("ui.intent_attack_short"))
+			"skill":
+				incoming.append(Loc.tr_text("ui.intent_skill_short"))
+			"move":
+				incoming.append(Loc.tr_text("ui.intent_move_short"))
+	if incoming.is_empty():
+		return Loc.tr_text("ui.intent_none")
+	return ", ".join(incoming)
+
+
+func _build_skill_summary(skill_data: Dictionary) -> String:
+	var parts: Array[String] = []
+	parts.append(Loc.tr_text("ui.skill_range") % int(skill_data.get("range", 1)))
+	var target_type: String = str(skill_data.get("target_type", "tile"))
+	parts.append(Loc.tr_text("ui.skill_target") % Loc.tr_text("ui.target_type_%s" % target_type, target_type))
+	if int(skill_data.get("damage", 0)) > 0:
+		parts.append(Loc.tr_text("ui.skill_damage") % int(skill_data.get("damage", 0)))
+	if int(skill_data.get("push", 0)) > 0:
+		parts.append(Loc.tr_text("ui.skill_push") % int(skill_data.get("push", 0)))
+	var apply_status: Array = skill_data.get("apply_status", [])
+	if not apply_status.is_empty():
+		var first_status: Dictionary = apply_status[0]
+		parts.append(Loc.tr_text("ui.skill_apply_status") % Loc.get_status_name(str(first_status.get("status_id", ""))))
+	var spawn_terrain: Array = skill_data.get("spawn_terrain", [])
+	if not spawn_terrain.is_empty():
+		var first_terrain: Dictionary = spawn_terrain[0]
+		parts.append("%s:%s" % [Loc.tr_text("ui.skill_spawn_terrain"), Loc.get_terrain_name(str(first_terrain.get("terrain_id", "")))])
+	return " | ".join(parts)
+
+
+func _build_selected_skill_display(skill_data: Dictionary) -> String:
+	if skill_data.is_empty():
+		return "%s\n%s" % [Loc.tr_text("ui.skill_none"), Loc.tr_text("ui.inspect_skill_hint") % Loc.tr_text("ui.inspect_skill_hint_none")]
+	var skill_name: String = Loc.get_skill_name(skill_data)
+	return "%s\n%s\n%s" % [Loc.tr_text("ui.skill_current") % skill_name, _build_skill_summary(skill_data), Loc.tr_text("ui.inspect_skill_hint") % (Loc.tr_text("ui.inspect_skill_hint_active") % skill_name)]
+
+
+func _build_tile_text(unit: BattleUnit, battle_controller: BattleController) -> String:
+	if battle_controller == null or unit == null:
+		return Loc.tr_text("ui.inspect_tile") % Loc.get_terrain_name("terrain_floor")
+	if battle_controller.terrain_manager != null:
+		var terrain: Dictionary = battle_controller.terrain_manager.get_terrain_at(unit.grid_pos)
+		if not terrain.is_empty():
+			return Loc.tr_text("ui.inspect_tile") % Loc.get_terrain_name(str(terrain.get("terrain_id", "")))
+	return Loc.tr_text("ui.inspect_tile") % Loc.get_terrain_name(str(battle_controller.board_controller.get_tile_id(unit.grid_pos)))
+
+
+func _build_combo_hint_text(cell: Vector2i, battle_controller: BattleController) -> String:
+	if battle_controller == null or battle_controller.terrain_manager == null:
+		return Loc.tr_text("ui.inspect_combo_none")
+	var unit: BattleUnit = battle_controller.get_unit_at_cell(cell)
+	if unit != null and is_instance_valid(unit):
+		if unit.statuses.has("status_tactical_mark"):
+			return Loc.tr_text("ui.inspect_combo_tactical_mark")
+		if unit.statuses.has("status_hunt_mark"):
+			return Loc.tr_text("ui.inspect_combo_hunt_mark")
+	var terrain: Dictionary = battle_controller.terrain_manager.get_terrain_at(cell)
+	var terrain_id: String = str(terrain.get("terrain_id", ""))
+	match terrain_id:
+		"terrain_electric_trap":
+			return Loc.tr_text("ui.inspect_combo_electric_trap")
+		"terrain_fire_zone":
+			return Loc.tr_text("ui.inspect_combo_fire_zone")
+		"terrain_barricade":
+			return Loc.tr_text("ui.inspect_combo_barricade")
+		"terrain_pollution":
+			return Loc.tr_text("ui.inspect_combo_pollution")
+	return Loc.tr_text("ui.inspect_combo_none")
+
+
+func _build_threat_stack_text(unit: BattleUnit, battle_controller: BattleController) -> String:
+	if battle_controller == null:
+		return Loc.tr_text("ui.threat_stack") % 0
+	var count: int = 0
+	for intent in battle_controller.enemy_intents.values():
+		var target_cell_variant: Variant = intent.get("target_cell", null)
+		if target_cell_variant == null:
+			continue
+		var target_cell: Vector2i = target_cell_variant as Vector2i
+		if target_cell == unit.grid_pos:
+			count += 1
+	return Loc.tr_text("ui.threat_stack") % count
+
+
+func _build_skill_targeting_help(skill_data: Dictionary) -> String:
+	var target_type: String = str(skill_data.get("target_type", "tile"))
+	if target_type == "unit":
+		return Loc.tr_text("ui.help_skill_target_unit")
+	return Loc.tr_text("ui.help_skill_target_tile")
+
+
+func _apply_localized_static_texts() -> void:
+	end_turn_button.text = Loc.tr_text("ui.end_turn")
+	undo_button.text = Loc.tr_text("ui.undo")
+	redo_button.text = Loc.tr_text("ui.redo")
+	pause_title_label.text = Loc.tr_text("ui.pause_title")
+	resume_button.text = Loc.tr_text("ui.pause_resume")
+	pause_restart_button.text = Loc.tr_text("ui.pause_restart")
+	pause_back_button.text = Loc.tr_text("ui.pause_back")
+	result_title_label.text = Loc.tr_text("ui.result_panel_title")
+	result_retry_button.text = Loc.tr_text("ui.result_retry")
+	result_next_button.text = Loc.tr_text("ui.result_next")
+	result_menu_button.text = Loc.tr_text("ui.result_menu")
+	inspect_title_label.text = Loc.tr_text("ui.inspect_title_selected")
+
+
+func _restore_default_help_text() -> void:
+	help_label.text = _default_help_text
+	help_label.visible = not _default_help_text.is_empty()

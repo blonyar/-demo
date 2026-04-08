@@ -1,0 +1,12 @@
+{
+  "id": "skill_human_shield_bash",
+  "name": "盾击",
+  "owner_faction": "human",
+  "target_type": "unit",
+  "target_filter": "enemy",
+  "range": 1,
+  "area_pattern": "single",
+  "cooldown": 1,
+  "damage": 1,
+  "push": 1
+}

@@ -1,0 +1,26 @@
+{
+  "id": "encounter_night_02",
+  "name": "侧翼渗透",
+  "phase": "night",
+  "map_id": "map_night_02",
+  "player_units": [
+    { "unit_id": "unit_hero_night_alpha", "pos": [1, 4] },
+    { "unit_id": "unit_mutant_basic", "pos": [1, 5] },
+    { "unit_id": "unit_mutant_leaper", "pos": [2, 5] },
+    { "unit_id": "unit_mutant_broodmother", "pos": [1, 6] }
+  ],
+  "enemy_units": [
+    { "unit_id": "unit_human_guard_npc", "pos": [6, 2] },
+    { "unit_id": "unit_human_guard_npc", "pos": [6, 4] },
+    { "unit_id": "unit_human_archer", "pos": [6, 6] }
+  ],
+  "neutral_units": [
+    { "unit_id": "unit_villager", "pos": [4, 3] },
+    { "unit_id": "unit_villager", "pos": [5, 5] }
+  ],
+  "objective": {
+    "type": "reach_core_with_mutant",
+    "value": 1,
+    "core_tile": [5, 6]
+  }
+}

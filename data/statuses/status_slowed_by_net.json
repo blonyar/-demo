@@ -1,0 +1,6 @@
+{
+  "id": "status_slowed_by_net",
+  "name": "电网减速",
+  "kind": "debuff",
+  "duration": 1
+}

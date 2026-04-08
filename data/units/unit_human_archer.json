@@ -1,0 +1,17 @@
+{
+  "id": "unit_human_archer",
+  "name": "射手",
+  "faction": "human",
+  "max_hp": 6,
+  "move": 3,
+  "attack": {
+    "range_min": 2,
+    "range_max": 4,
+    "damage": 2,
+    "damage_type": "physical"
+  },
+  "skills": [
+    "skill_human_overwatch"
+  ],
+  "ai_type": "player_controlled"
+}

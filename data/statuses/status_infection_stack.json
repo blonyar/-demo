@@ -1,0 +1,7 @@
+{
+  "id": "status_infection_stack",
+  "name": "感染值",
+  "kind": "stack_counter",
+  "max_stack": 3,
+  "tick_phase": "none"
+}

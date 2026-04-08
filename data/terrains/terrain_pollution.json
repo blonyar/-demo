@@ -1,0 +1,24 @@
+{
+  "id": "terrain_pollution",
+  "name": "污染区",
+  "tile_type": "floor_effect",
+  "walkable": true,
+  "duration": 2,
+  "visual_id": "tile_pollution_a",
+  "effect_data": {
+    "on_enter": [
+      {
+        "exclude_factions": ["mutant"],
+        "infection": 1,
+        "apply_status": [
+          {
+            "status_id": "status_soaked_pollution",
+            "value": 1,
+            "duration": 2
+          }
+        ],
+        "note": "pollution_soak"
+      }
+    ]
+  }
+}

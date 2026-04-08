@@ -1,0 +1,13 @@
+{
+  "id": "skill_hero_night_rend_dash",
+  "name": "撕裂突进",
+  "owner_faction": "mutant",
+  "target_type": "unit",
+  "target_filter": "enemy",
+  "range": 2,
+  "area_pattern": "single",
+  "cooldown": 2,
+  "damage": 2,
+  "push": 1,
+  "self_move_to_target": true
+}

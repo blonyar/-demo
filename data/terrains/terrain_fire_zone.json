@@ -1,0 +1,16 @@
+{
+  "id": "terrain_fire_zone",
+  "name": "火区",
+  "tile_type": "floor_effect",
+  "walkable": true,
+  "duration": 2,
+  "visual_id": "tile_fire_zone_a",
+  "effect_data": {
+    "on_enter": [
+      {
+        "damage": 1,
+        "note": "fire_burn"
+      }
+    ]
+  }
+}

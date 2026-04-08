@@ -1,0 +1,13 @@
+{
+  "id": "tutorial_night01_hunt_combo",
+  "title": "夜战猎杀连招演示",
+  "description": "展示夜战方如何先锁定落单目标，再用污染铺垫和突进追击快速打出感染压力。",
+  "category": "walkthrough",
+  "difficulty": "beginner",
+  "duration_estimate": "2分钟",
+  "key_concepts": ["猎杀标记", "污染铺垫", "突进追击", "感染压制"],
+  "prerequisites": ["tutorial_day01_walkthrough"],
+  "encounter_id": "encounter_night_01",
+  "script_name": "auto_combo_night01",
+  "step_delay": 1.0
+}

@@ -1,0 +1,397 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/battle_ui.gd" id="1_ui"]
+
+[node name="BattleUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+script = ExtResource("1_ui")
+
+[node name="TopBar" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 296.0
+offset_bottom = 76.0
+
+[node name="HeaderMargin" type="MarginContainer" parent="TopBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HeaderVBox" type="VBoxContainer" parent="TopBar/HeaderMargin"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="PhaseLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox"]
+visible = false
+layout_mode = 2
+text = "白天：守卫"
+
+[node name="TurnLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 0
+text = "第 1 回合 - 人类"
+
+[node name="ObjectiveLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 2
+text = "目标"
+
+[node name="InspectPanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 372.0
+
+[node name="UnitInfoPanel" type="VBoxContainer" parent="InspectPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="InspectTitleLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+layout_mode = 2
+text = "当前查看"
+
+[node name="UnitNameLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+layout_mode = 2
+text = ""
+
+[node name="HpLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+layout_mode = 2
+text = ""
+
+[node name="StatusLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""
+
+[node name="TacticalLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""
+
+[node name="IntentLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""
+
+[node name="SkillSectionLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+layout_mode = 2
+text = "技能"
+
+[node name="SkillButtons" type="VBoxContainer" parent="InspectPanel/UnitInfoPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SkillButton1" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "技能 1"
+
+[node name="SkillButton2" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "技能 2"
+
+[node name="SelectedSkillLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+layout_mode = 2
+visible = false
+autowrap_mode = 2
+text = ""
+
+[node name="SkillListLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 2
+text = ""
+
+[node name="SkillPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -156.0
+offset_right = 332.0
+offset_bottom = -16.0
+grow_vertical = 0
+
+[node name="SkillMargin" type="MarginContainer" parent="SkillPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TooltipPanel" type="VBoxContainer" parent="SkillPanel/SkillMargin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SelectedSkillLabel" type="Label" parent="SkillPanel/SkillMargin/TooltipPanel"]
+layout_mode = 2
+visible = false
+autowrap_mode = 2
+text = ""
+
+[node name="SkillButtons" type="VBoxContainer" parent="SkillPanel/SkillMargin/TooltipPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SkillButton1" type="Button" parent="SkillPanel/SkillMargin/TooltipPanel/SkillButtons"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "技能 1"
+
+[node name="SkillButton2" type="Button" parent="SkillPanel/SkillMargin/TooltipPanel/SkillButtons"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "技能 2"
+
+[node name="SkillListLabel" type="Label" parent="SkillPanel/SkillMargin/TooltipPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 2
+text = ""
+
+[node name="InfoPanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 328.0
+offset_top = 12.0
+offset_right = -344.0
+offset_bottom = 58.0
+grow_horizontal = 2
+
+[node name="InfoMargin" type="MarginContainer" parent="InfoPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="InfoVBox" type="VBoxContainer" parent="InfoPanel/InfoMargin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="MessageLabel" type="Label" parent="InfoPanel/InfoMargin/InfoVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 2
+text = ""
+
+[node name="HelpLabel" type="Label" parent="InfoPanel/InfoMargin/InfoVBox"]
+visible = false
+layout_mode = 2
+autowrap_mode = 2
+text = ""
+
+[node name="ActionPanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -272.0
+offset_top = -128.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="ActionMargin" type="MarginContainer" parent="ActionPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Buttons" type="VBoxContainer" parent="ActionPanel/ActionMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HistoryRow" type="HBoxContainer" parent="ActionPanel/ActionMargin/Buttons"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="UndoButton" type="Button" parent="ActionPanel/ActionMargin/Buttons/HistoryRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "撤回"
+
+[node name="RedoButton" type="Button" parent="ActionPanel/ActionMargin/Buttons/HistoryRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "恢复"
+
+[node name="EndTurnButton" type="Button" parent="ActionPanel/ActionMargin/Buttons"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "结束回合"
+
+[node name="PauseMenu" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -170.0
+offset_top = -120.0
+offset_right = 170.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="PauseTitleLabel" type="Label" parent="PauseMenu/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "战斗菜单"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PauseMenu/VBoxContainer"]
+layout_mode = 2
+text = "继续战斗"
+
+[node name="PauseRestartButton" type="Button" parent="PauseMenu/VBoxContainer"]
+layout_mode = 2
+text = "重开关卡"
+
+[node name="PauseBackButton" type="Button" parent="PauseMenu/VBoxContainer"]
+layout_mode = 2
+text = "返回主菜单"
+
+[node name="ResultOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="ResultPanel" type="Panel" parent="ResultOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -150.0
+offset_right = 220.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ResultOverlay/ResultPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="ResultTitleLabel" type="Label" parent="ResultOverlay/ResultPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+text = "战斗结果"
+
+[node name="ResultMessageLabel" type="Label" parent="ResultOverlay/ResultPanel/VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "结果说明"
+
+[node name="ResultScoreLabel" type="Label" parent="ResultOverlay/ResultPanel/VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "评分"
+
+[node name="ResultButtons" type="HBoxContainer" parent="ResultOverlay/ResultPanel/VBoxContainer"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="ResultRetryButton" type="Button" parent="ResultOverlay/ResultPanel/VBoxContainer/ResultButtons"]
+layout_mode = 2
+text = "重开"
+
+[node name="ResultNextButton" type="Button" parent="ResultOverlay/ResultPanel/VBoxContainer/ResultButtons"]
+layout_mode = 2
+text = "下一关"
+
+[node name="ResultMenuButton" type="Button" parent="ResultOverlay/ResultPanel/VBoxContainer/ResultButtons"]
+layout_mode = 2
+text = "返回菜单"

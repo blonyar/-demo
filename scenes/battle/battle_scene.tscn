@@ -1,0 +1,53 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/battle_controller.gd" id="1_battle"]
+[ext_resource type="Script" path="res://scripts/battle/board_controller.gd" id="2_board"]
+[ext_resource type="Script" path="res://scripts/battle/turn_controller.gd" id="3_turn"]
+[ext_resource type="Script" path="res://scripts/status/status_manager.gd" id="4_status"]
+[ext_resource type="Script" path="res://scripts/status/infection_system.gd" id="5_infection"]
+[ext_resource type="Script" path="res://scripts/terrain/terrain_manager.gd" id="6_terrain"]
+[ext_resource type="Script" path="res://scripts/battle/action_resolver.gd" id="7_action"]
+[ext_resource type="Script" path="res://scripts/units/unit_ai.gd" id="8_ai"]
+[ext_resource type="Script" path="res://scripts/battle/input_controller.gd" id="9_input"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui_battle.tscn" id="10_ui"]
+
+[node name="BattleScene" type="Node2D"]
+script = ExtResource("1_battle")
+
+[node name="Board" type="Node2D" parent="."]
+script = ExtResource("2_board")
+
+[node name="Units" type="Node2D" parent="."]
+
+[node name="TerrainEffects" type="Node2D" parent="."]
+
+[node name="Overlays" type="Node2D" parent="."]
+
+[node name="Effects" type="Node2D" parent="."]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="BattleUI" parent="CanvasLayer" instance=ExtResource("10_ui")]
+
+[node name="AudioRoot" type="Node" parent="."]
+
+[node name="TurnController" type="Node" parent="."]
+script = ExtResource("3_turn")
+
+[node name="StatusManager" type="Node" parent="."]
+script = ExtResource("4_status")
+
+[node name="InfectionSystem" type="Node" parent="."]
+script = ExtResource("5_infection")
+
+[node name="TerrainManager" type="Node" parent="."]
+script = ExtResource("6_terrain")
+
+[node name="ActionResolver" type="Node" parent="."]
+script = ExtResource("7_action")
+
+[node name="UnitAI" type="Node" parent="."]
+script = ExtResource("8_ai")
+
+[node name="InputController" type="Node" parent="."]
+script = ExtResource("9_input")

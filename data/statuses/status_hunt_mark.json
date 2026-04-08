@@ -1,0 +1,6 @@
+{
+  "id": "status_hunt_mark",
+  "name": "猎杀标记",
+  "kind": "debuff",
+  "duration": 1
+}

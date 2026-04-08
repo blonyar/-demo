@@ -1,0 +1,12 @@
+{
+  "id": "skill_human_purify",
+  "name": "净化喷剂",
+  "owner_faction": "human",
+  "target_type": "tile",
+  "range": 2,
+  "area_pattern": "single",
+  "cooldown": 2,
+  "effect": {
+    "type": "purify_terrain"
+  }
+}

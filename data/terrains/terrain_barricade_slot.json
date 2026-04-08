@@ -1,0 +1,8 @@
+{
+  "id": "terrain_barricade_slot",
+  "name": "可部署路障位",
+  "tile_type": "hint_tile",
+  "walkable": true,
+  "duration": 0,
+  "visual_id": "tile_barricade_slot_a"
+}
