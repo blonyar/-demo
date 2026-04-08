@@ -185,6 +185,14 @@ text = "先做白天第一关与夜晚第一关验证，第二组为占位内容
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="LevelPreviewLabel" type="Label" parent="LevelSelectPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.90, 0.95, 1, 1)
+autowrap_mode = 3
+text = ""
+
 [node name="StartDayButton" type="Button" parent="LevelSelectPanel/VBoxContainer"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2

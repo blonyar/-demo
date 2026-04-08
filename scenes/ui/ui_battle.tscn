@@ -182,6 +182,38 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 15
 text = "技能 2"
 
+[node name="SkillButton3" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
+visible = false
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = ""
+
+[node name="SkillButton4" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
+visible = false
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = ""
+
+[node name="SkillButton5" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
+visible = false
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = ""
+
+[node name="SkillButton6" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
+visible = false
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = ""
+
 [node name="SelectedSkillLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
 layout_mode = 2
 visible = false
@@ -193,62 +225,6 @@ text = ""
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.72, 0.84, 0.94, 1)
-autowrap_mode = 2
-text = ""
-
-[node name="SkillPanel" type="Panel" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = -156.0
-offset_right = 332.0
-offset_bottom = -16.0
-grow_vertical = 0
-
-[node name="SkillMargin" type="MarginContainer" parent="SkillPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = -12.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="TooltipPanel" type="VBoxContainer" parent="SkillPanel/SkillMargin"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="SelectedSkillLabel" type="Label" parent="SkillPanel/SkillMargin/TooltipPanel"]
-layout_mode = 2
-visible = false
-autowrap_mode = 2
-text = ""
-
-[node name="SkillButtons" type="VBoxContainer" parent="SkillPanel/SkillMargin/TooltipPanel"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="SkillButton1" type="Button" parent="SkillPanel/SkillMargin/TooltipPanel/SkillButtons"]
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "技能 1"
-
-[node name="SkillButton2" type="Button" parent="SkillPanel/SkillMargin/TooltipPanel/SkillButtons"]
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "技能 2"
-
-[node name="SkillListLabel" type="Label" parent="SkillPanel/SkillMargin/TooltipPanel"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
 autowrap_mode = 2
 text = ""
 

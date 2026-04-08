@@ -10,6 +10,8 @@ signal back_to_menu_requested
 signal next_stage_requested
 signal skill_selected(skill_id: String)
 
+const MAX_SKILL_BUTTONS: int = 6
+
 @onready var phase_label: Label = $TopBar/HeaderMargin/HeaderVBox/PhaseLabel
 @onready var turn_label: Label = $TopBar/HeaderMargin/HeaderVBox/TurnLabel
 @onready var objective_label: Label = $TopBar/HeaderMargin/HeaderVBox/ObjectiveLabel
@@ -27,8 +29,7 @@ signal skill_selected(skill_id: String)
 @onready var message_label: Label = $InfoPanel/InfoMargin/InfoVBox/MessageLabel
 @onready var help_label: Label = $InfoPanel/InfoMargin/InfoVBox/HelpLabel
 @onready var info_panel: Panel = $InfoPanel
-@onready var skill_button_1: Button = $InspectPanel/UnitInfoPanel/SkillButtons/SkillButton1
-@onready var skill_button_2: Button = $InspectPanel/UnitInfoPanel/SkillButtons/SkillButton2
+@onready var skill_buttons_container: VBoxContainer = $InspectPanel/UnitInfoPanel/SkillButtons
 @onready var action_panel: Panel = $ActionPanel
 @onready var end_turn_button: Button = $ActionPanel/ActionMargin/Buttons/EndTurnButton
 @onready var undo_button: Button = $ActionPanel/ActionMargin/Buttons/HistoryRow/UndoButton
@@ -54,14 +55,14 @@ var _default_help_text: String = ""
 var move_cells: Array[Vector2i] = []
 var _result_locked: bool = false
 var _inspected_unit: BattleUnit = null
+var _skill_buttons: Array[Button] = []
 
 
 func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: emit_signal("end_turn_requested"))
 	undo_button.pressed.connect(func() -> void: emit_signal("undo_requested"))
 	redo_button.pressed.connect(func() -> void: emit_signal("redo_requested"))
-	skill_button_1.pressed.connect(func() -> void: _emit_skill_by_index(0))
-	skill_button_2.pressed.connect(func() -> void: _emit_skill_by_index(1))
+	_setup_skill_buttons()
 	resume_button.pressed.connect(close_pause_menu)
 	pause_restart_button.pressed.connect(func() -> void: emit_signal("restart_requested"))
 	pause_back_button.pressed.connect(func() -> void: emit_signal("back_to_menu_requested"))
@@ -245,16 +246,16 @@ func set_redo_enabled(value: bool) -> void:
 
 
 func set_skill_buttons(skill_ids: Array) -> void:
-	var buttons: Array[Button] = [skill_button_1, skill_button_2]
-	for i in range(buttons.size()):
+	for i in range(_skill_buttons.size()):
+		var button: Button = _skill_buttons[i]
 		if i < skill_ids.size():
-			buttons[i].visible = true
-			buttons[i].disabled = false
-			buttons[i].text = "%d. %s" % [i + 1, Loc.tr_text("skill.%s" % str(skill_ids[i]), str(skill_ids[i]))]
+			button.visible = true
+			button.disabled = false
+			button.text = "%d. %s" % [i + 1, Loc.tr_text("skill.%s" % str(skill_ids[i]), str(skill_ids[i]))]
 		else:
-			buttons[i].visible = false
-			buttons[i].disabled = true
-			buttons[i].text = ""
+			button.visible = false
+			button.disabled = true
+			button.text = ""
 	_refresh_skill_button_selection()
 
 
@@ -276,10 +277,29 @@ func _emit_skill_by_index(index: int) -> void:
 	emit_signal("skill_selected", str(current_skill_ids[index]))
 
 
+func _setup_skill_buttons() -> void:
+	_skill_buttons.clear()
+	for child in skill_buttons_container.get_children():
+		if child is Button:
+			var button: Button = child as Button
+			var skill_index: int = _skill_buttons.size()
+			button.pressed.connect(func() -> void: _emit_skill_by_index(skill_index))
+			_skill_buttons.append(button)
+	while _skill_buttons.size() < MAX_SKILL_BUTTONS:
+		var template_button: Button = _skill_buttons[0].duplicate() as Button
+		template_button.name = "SkillButton%d" % (_skill_buttons.size() + 1)
+		template_button.text = ""
+		template_button.visible = false
+		template_button.disabled = true
+		skill_buttons_container.add_child(template_button)
+		var new_index: int = _skill_buttons.size()
+		template_button.pressed.connect(func() -> void: _emit_skill_by_index(new_index))
+		_skill_buttons.append(template_button)
+
+
 func _refresh_skill_button_selection() -> void:
-	var buttons: Array[Button] = [skill_button_1, skill_button_2]
-	for i in range(buttons.size()):
-		var button: Button = buttons[i]
+	for i in range(_skill_buttons.size()):
+		var button: Button = _skill_buttons[i]
 		if not button.visible:
 			button.modulate = Color(1, 1, 1, 1)
 			button.scale = Vector2.ONE

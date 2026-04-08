@@ -25,6 +25,7 @@ signal quit_requested
 @onready var quit_button: Button = $Panel/VBoxContainer/QuitButton
 @onready var status_label: Label = $Panel/VBoxContainer/StatusLabel
 @onready var level_status_label: Label = $LevelSelectPanel/VBoxContainer/LevelStatusLabel
+@onready var level_preview_label: Label = $LevelSelectPanel/VBoxContainer/LevelPreviewLabel
 @onready var tutorial_status_label: Label = $TutorialPanel/VBoxContainer/TutorialStatusLabel
 
 var last_selected_encounter_id: String = ""
@@ -44,6 +45,10 @@ func _ready() -> void:
 	start_night_button.pressed.connect(func() -> void: emit_signal("start_requested", "encounter_night_01"))
 	start_day_two_button.pressed.connect(func() -> void: emit_signal("start_requested", "encounter_day_02"))
 	start_night_two_button.pressed.connect(func() -> void: emit_signal("start_requested", "encounter_night_02"))
+	_bind_level_preview(start_day_button, "encounter_day_01")
+	_bind_level_preview(start_night_button, "encounter_night_01")
+	_bind_level_preview(start_day_two_button, "encounter_day_02")
+	_bind_level_preview(start_night_two_button, "encounter_night_02")
 	back_to_main_button.pressed.connect(_show_main_panel)
 	tutorial_back_button.pressed.connect(_show_main_panel)
 	quit_button.pressed.connect(func() -> void: emit_signal("quit_requested"))
@@ -61,6 +66,7 @@ func _on_start_pressed() -> void:
 	level_status_label.text = ""
 	main_panel.visible = false
 	level_select_panel.visible = true
+	_show_level_preview("encounter_day_01")
 	RuntimeLog.write_log("menu", "open level select")
 
 
@@ -112,6 +118,7 @@ func _show_main_panel() -> void:
 	tutorial_panel.visible = false
 	level_status_label.text = ""
 	tutorial_status_label.text = ""
+	level_preview_label.text = ""
 	RuntimeLog.write_log("menu", "show main panel")
 
 
@@ -181,6 +188,8 @@ func _apply_localized_texts() -> void:
 	back_to_main_button.text = Loc.tr_text("ui.menu_back")
 	$LevelSelectPanel/VBoxContainer/LevelTitleLabel.text = Loc.tr_text("ui.menu_level_select")
 	$LevelSelectPanel/VBoxContainer/LevelHintLabel.text = Loc.tr_text("ui.menu_level_hint")
+	if level_select_panel.visible:
+		_show_level_preview("encounter_day_01")
 	for i in range(_tutorial_buttons.size()):
 		if i < _tutorial_entries.size() and is_instance_valid(_tutorial_buttons[i]):
 			_tutorial_buttons[i].text = _build_tutorial_button_text(_tutorial_entries[i])
@@ -214,3 +223,20 @@ func _build_tutorial_description(tutorial_entry: Dictionary) -> String:
 	if not prerequisites.is_empty():
 		lines.append("前置教程：%s" % " / ".join(PackedStringArray(prerequisites)))
 	return "\n".join(lines)
+
+
+func _bind_level_preview(button: Button, encounter_id: String) -> void:
+	button.mouse_entered.connect(func() -> void: _show_level_preview(encounter_id))
+	button.focus_entered.connect(func() -> void: _show_level_preview(encounter_id))
+
+
+func _show_level_preview(encounter_id: String) -> void:
+	var encounter_data: Dictionary = _tutorial_loader.load_encounter(encounter_id)
+	if encounter_data.is_empty():
+		level_preview_label.text = ""
+		return
+	var lines: Array[String] = []
+	lines.append(str(encounter_data.get("name", encounter_id)))
+	lines.append(str(encounter_data.get("objective_description", "")))
+	lines.append(str(encounter_data.get("failure_hint", "")))
+	level_preview_label.text = "\n".join(lines).strip_edges()
