@@ -1,0 +1,13 @@
+{
+  "id": "tutorial_night02_breakthrough_lane",
+  "title": "第二关夜战突破演示",
+  "description": "展示如何先用污染牵制补位，再让跃袭体切后排，为突破手打开核心入口。",
+  "category": "walkthrough",
+  "difficulty": "intermediate",
+  "duration_estimate": "1分钟",
+  "key_concepts": ["侧翼切入", "污染逼位", "后排压制", "核心突破"],
+  "prerequisites": ["tutorial_night01_hunt_combo"],
+  "encounter_id": "encounter_night_02",
+  "script_name": "auto_demo_night02",
+  "step_delay": 1.0
+}

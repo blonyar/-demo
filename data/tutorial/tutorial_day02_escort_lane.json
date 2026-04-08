@@ -1,0 +1,13 @@
+{
+  "id": "tutorial_day02_escort_lane",
+  "title": "第二关护送防线演示",
+  "description": "展示如何先用工兵封住窄路，再让平民开始沿着安全路线撤离。",
+  "category": "walkthrough",
+  "difficulty": "intermediate",
+  "duration_estimate": "1分钟",
+  "key_concepts": ["工兵封路", "电网减速", "平民撤离", "护送节奏"],
+  "prerequisites": ["tutorial_day01_walkthrough"],
+  "encounter_id": "encounter_day_02",
+  "script_name": "auto_demo_day02",
+  "step_delay": 1.0
+}

@@ -204,6 +204,10 @@ func _run_qa_script_if_needed() -> void:
 			await _run_auto_check_day02_script()
 		"auto_check_night02":
 			await _run_auto_check_night02_script()
+		"auto_demo_day02":
+			await _run_auto_demo_day02_script()
+		"auto_demo_night02":
+			await _run_auto_demo_night02_script()
 		_:
 			RuntimeLog.write_log("qa", "unknown script", {"script_name": script_name})
 
@@ -676,6 +680,86 @@ func _run_auto_check_night02_script() -> void:
 	await RenderingServer.frame_post_draw
 
 
+func _run_auto_demo_day02_script() -> void:
+	var engineer: BattleUnit = _find_unit_by_id("unit_human_engineer")
+	var shield: BattleUnit = _find_unit_by_id("unit_human_shield")
+	var villager_a: BattleUnit = _find_unit_by_id("unit_villager")
+	if engineer == null or shield == null or villager_a == null:
+		RuntimeLog.write_log("qa", "auto demo day02 failed", {"reason": "missing_units"})
+		return
+	battle_scene.action_resolver.move_unit(engineer, Vector2i(3, 4), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(shield, Vector2i(4, 5), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(villager_a, Vector2i(4, 2), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("第二组白天演示：先把工兵和盾卫摆到护送线。这个关卡的核心不是对杀，而是给平民造一条能活着撤离的路。")
+	var barricade_skill: Dictionary = battle_scene.config_loader.load_skill("skill_human_barricade")
+	battle_scene.action_resolver.apply_skill(engineer, barricade_skill, null, Vector2i(3, 2))
+	_assert_tutorial_step("day02_demo_barricade_created", not battle_scene.terrain_manager.get_terrain_at(Vector2i(3, 2)).is_empty(), {
+		"terrain": battle_scene.terrain_manager.get_terrain_at(Vector2i(3, 2))
+	})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("第二组白天演示：第一步先用路障堵窄路。这样跃袭体和普通感染体不能轻松一起压上来。")
+	var trap_skill: Dictionary = battle_scene.config_loader.load_skill("skill_human_electric_trap")
+	battle_scene.action_resolver.apply_skill(engineer, trap_skill, null, Vector2i(4, 4))
+	_assert_tutorial_step("day02_demo_trap_created", not battle_scene.terrain_manager.get_terrain_at(Vector2i(4, 4)).is_empty(), {
+		"terrain": battle_scene.terrain_manager.get_terrain_at(Vector2i(4, 4))
+	})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("第二组白天演示：第二步补电网，把剩下的可走入口也变成危险地形。现在平民撤离线比正面换血更重要。")
+	battle_scene._run_neutral_phase_if_needed()
+	battle_scene.refresh_ui_state()
+	_assert_tutorial_step("day02_demo_escort_started", battle_scene.objective_progress >= 1 or villager_a.grid_pos.y <= 1 or villager_a.grid_pos.x >= 4, {
+		"objective_progress": battle_scene.objective_progress,
+		"villager_cell": [villager_a.grid_pos.x, villager_a.grid_pos.y]
+	})
+	await _qa_present_step("第二组白天演示：防线搭好后，平民就会开始自己撤。这个关卡的爽点是你用地形和站位把撤离窗口硬生生撑出来。")
+	await RenderingServer.frame_post_draw
+
+
+func _run_auto_demo_night02_script() -> void:
+	var alpha: BattleUnit = _find_unit_by_id("unit_hero_night_alpha")
+	var broodmother: BattleUnit = _find_unit_by_id("unit_mutant_broodmother")
+	var leaper: BattleUnit = _find_unit_by_id("unit_mutant_leaper")
+	var basic: BattleUnit = _find_unit_by_id("unit_mutant_basic")
+	var archer: BattleUnit = _find_unit_by_id("unit_human_archer")
+	if alpha == null or broodmother == null or leaper == null or basic == null or archer == null:
+		RuntimeLog.write_log("qa", "auto demo night02 failed", {"reason": "missing_units"})
+		return
+	battle_scene.action_resolver.move_unit(alpha, Vector2i(3, 4), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(broodmother, Vector2i(2, 4), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(leaper, Vector2i(4, 5), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(basic, Vector2i(4, 6), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("第二组夜晚演示：这一关别正面磨。要先让母体和侧翼单位把守卫阵线撕开，再把突破手送上核心。")
+	var pollution_skill: Dictionary = battle_scene.config_loader.load_skill("skill_mutant_spore_spit")
+	battle_scene.action_resolver.apply_skill(broodmother, pollution_skill, null, Vector2i(3, 3))
+	_assert_tutorial_step("night02_demo_pollution_created", not battle_scene.terrain_manager.get_terrain_at(Vector2i(3, 3)).is_empty(), {
+		"terrain": battle_scene.terrain_manager.get_terrain_at(Vector2i(3, 3))
+	})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("第二组夜晚演示：先把污染铺在侧翼入口。这样人类就算想补位，也会被逼着走坏格。")
+	var pounce_skill: Dictionary = battle_scene.config_loader.load_skill("skill_mutant_pounce")
+	var archer_start_hp: int = archer.current_hp
+	battle_scene.action_resolver.apply_skill(leaper, pounce_skill, archer, archer.grid_pos)
+	_assert_tutorial_step("night02_demo_archer_pressured", archer.current_hp < archer_start_hp or not archer.is_alive(), {
+		"start_hp": archer_start_hp,
+		"end_hp": archer.current_hp,
+		"archer_alive": archer.is_alive()
+	})
+	battle_scene.board_controller.queue_redraw()
+	await _qa_present_step("第二组夜晚演示：跃袭体先切后排射手。只要远程火力被牵住，突破手就有机会冲上核心。")
+	battle_scene.action_resolver.move_unit(basic, Vector2i(5, 6), {"movement_type": "qa_breakthrough", "forced": true, "skip_after_action": true})
+	battle_scene._refresh_objective_progress()
+	battle_scene._check_battle_end()
+	_assert_tutorial_step("night02_demo_breakthrough", battle_scene.objective_progress >= 1 and battle_scene.battle_ui.is_result_locked(), {
+		"objective_progress": battle_scene.objective_progress,
+		"result_locked": battle_scene.battle_ui.is_result_locked(),
+		"message": battle_scene.battle_ui.get_message_text()
+	})
+	await _qa_present_step("第二组夜晚演示：当前排和侧翼一起施压后，突破手就能直上核心。夜战爽点就在于连续施压后出现的那一瞬间破口。")
+	await RenderingServer.frame_post_draw
+
+
 func _build_tutorial_intro_text(encounter_id: String) -> String:
 	var tutorial_id: String = str(_qa_options.get("tutorial_id", ""))
 	if tutorial_id.is_empty():
@@ -781,6 +865,10 @@ func _resolve_tutorial_report_id() -> String:
 			return "auto_check_day02"
 		"auto_check_night02":
 			return "auto_check_night02"
+		"auto_demo_day02":
+			return "auto_demo_day02"
+		"auto_demo_night02":
+			return "auto_demo_night02"
 		_:
 			return ""
 
