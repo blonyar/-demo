@@ -398,6 +398,7 @@ func run_enemy_turn(enemy_faction: String) -> void:
 	terrain_manager.tick_terrains()
 	_tick_all_statuses()
 	_cleanup_dead_units()
+	_run_neutral_phase_if_needed()
 	_refresh_objective_progress()
 	if _is_battle_over():
 		return
@@ -486,6 +487,70 @@ func _tick_all_statuses() -> void:
 		status_manager.tick_unit_statuses(unit)
 
 
+func _run_neutral_phase_if_needed() -> void:
+	var objective: Dictionary = current_encounter.get("objective", {})
+	if str(objective.get("type", "")) != "escort_neutral_to_exit":
+		return
+	var exit_coords: Array = objective.get("exit_tile", [99, 99])
+	if exit_coords.size() < 2:
+		return
+	var exit_tile: Vector2i = Vector2i(int(exit_coords[0]), int(exit_coords[1]))
+	var moved_units: Array[String] = []
+	for unit in get_all_living_units():
+		if unit.get_faction() != "neutral":
+			continue
+		if unit.grid_pos == exit_tile:
+			continue
+		var next_cell: Vector2i = _choose_neutral_escape_step(unit, exit_tile)
+		if next_cell == unit.grid_pos:
+			continue
+		action_resolver.move_unit(unit, next_cell, {"movement_type": "escort", "forced": false, "skip_after_action": true})
+		moved_units.append("%s->(%d,%d)" % [unit.get_name_text(), next_cell.x, next_cell.y])
+	if not moved_units.is_empty():
+		battle_ui.set_message("平民正在撤离：%s" % ", ".join(moved_units))
+	_refresh_objective_progress()
+	_check_battle_end()
+
+
+func _choose_neutral_escape_step(unit: BattleUnit, exit_tile: Vector2i) -> Vector2i:
+	var best_cell: Vector2i = unit.grid_pos
+	var best_score: int = 99999
+	for cell in board_controller.get_neighbors(unit.grid_pos):
+		if cell == exit_tile:
+			return cell
+		if not board_controller.is_walkable(cell):
+			continue
+		if get_unit_at_cell(cell) != null:
+			continue
+		var score: int = board_controller.get_distance(cell, exit_tile) * 10
+		score += _get_neutral_risk(cell)
+		if score < best_score:
+			best_score = score
+			best_cell = cell
+	return best_cell
+
+
+func _get_neutral_risk(cell: Vector2i) -> int:
+	var risk: int = 0
+	var terrain: Dictionary = terrain_manager.get_terrain_at(cell)
+	match str(terrain.get("terrain_id", "")):
+		"terrain_pollution":
+			risk += 8
+		"terrain_fire_zone":
+			risk += 8
+		"terrain_electric_trap":
+			risk += 5
+	for unit in get_units_by_faction("mutant"):
+		if not is_instance_valid(unit) or not unit.is_alive():
+			continue
+		var distance: int = board_controller.get_distance(cell, unit.grid_pos)
+		if distance <= 1:
+			risk += 12
+		elif distance == 2:
+			risk += 5
+	return risk
+
+
 func _check_objective_progress(target: BattleUnit) -> void:
 	_refresh_objective_progress()
 
@@ -531,9 +596,11 @@ func _build_objective_text() -> String:
 		"infect_targets":
 			return "感染 %d / %d 名目标｜剩余 %d 回合" % [objective_progress, objective.get("value", 0), max(0, objective.get("turn_limit", 0) - turn_controller.turn_number + 1)]
 		"escort_neutral_to_exit":
-			return "护送 %d / %d 名平民撤离" % [objective_progress, objective.get("value", 0)]
+			var exit_coords: Array = objective.get("exit_tile", [99, 99])
+			return "护送 %d / %d 名平民撤离｜出口 (%d,%d)" % [objective_progress, objective.get("value", 0), int(exit_coords[0]), int(exit_coords[1])]
 		"reach_core_with_mutant":
-			return "让变异体突破核心 %d / %d" % [objective_progress, objective.get("value", 0)]
+			var core_coords: Array = objective.get("core_tile", [99, 99])
+			return "让变异体突破核心 %d / %d｜核心 (%d,%d)" % [objective_progress, objective.get("value", 0), int(core_coords[0]), int(core_coords[1])]
 		_:
 			return current_encounter.get("objective_text", "完成当前目标")
 
@@ -556,6 +623,10 @@ func build_debug_failure_message() -> String:
 		return "核心区域失守：变异体踏上了核心格 (%d,%d)" % [int(fail_coords[0]), int(fail_coords[1])]
 	if objective_type == "infect_targets":
 		return "夜晚时间耗尽：重度感染目标数未达到 %d" % int(objective.get("value", 0))
+	if objective_type == "escort_neutral_to_exit":
+		return "护送失败：平民尚未全部撤到出口"
+	if objective_type == "reach_core_with_mutant":
+		return "突破失败：尚未有变异体冲上核心格"
 	return "调试失败：当前目标未完成"
 
 
@@ -664,6 +735,11 @@ func _on_turn_changed(_turn_number: int, _side: String) -> void:
 
 
 func _build_turn_help_text() -> String:
+	var objective_type: String = str(current_encounter.get("objective", {}).get("type", ""))
+	if objective_type == "escort_neutral_to_exit":
+		return "先让工兵封住跃袭体切线，再用盾卫卡路，给平民腾出撤离路线。"
+	if objective_type == "reach_core_with_mutant":
+		return "别正面硬换。先让跃袭体牵制后排，再用污染和突进撕开核心入口。"
 	if turn_controller.current_side == "human":
 		return "先看敌方意图，再用前排卡路、后排集火；把敌人逼进电网、火区或路障口。"
 	return "先挂印记或铺污染，再用突进和包夹把人类推入感染连锁。"

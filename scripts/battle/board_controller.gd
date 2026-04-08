@@ -111,6 +111,8 @@ func _get_tile_color(cell: Vector2i) -> Color:
 	match tile_id:
 		"terrain_wall":
 			return Color(0.22, 0.24, 0.28, 1.0)
+		"terrain_exit_point":
+			return Color(0.42, 0.84, 0.70, 1.0)
 		"terrain_objective_core":
 			return Color(0.86, 0.70, 0.32, 1.0)
 		"terrain_barricade_slot":
@@ -256,6 +258,24 @@ func _draw_objective_markers(battle_controller: BattleController) -> void:
 			var marker_rect: Rect2 = Rect2(Vector2(unit.grid_pos.x * CELL_SIZE + 10, unit.grid_pos.y * CELL_SIZE + 10), Vector2(CELL_SIZE - 20, CELL_SIZE - 20))
 			draw_rect(marker_rect, Color(0.44, 0.86, 0.38, 0.16), true)
 			draw_rect(marker_rect, Color(0.52, 0.94, 0.42, 0.92), false, 2.0)
+	elif objective_type == "escort_neutral_to_exit":
+		var exit_coords: Array = objective.get("exit_tile", [99, 99])
+		if exit_coords.size() >= 2:
+			var exit_tile: Vector2i = Vector2i(int(exit_coords[0]), int(exit_coords[1]))
+			if is_inside(exit_tile):
+				var exit_rect: Rect2 = Rect2(Vector2(exit_tile.x * CELL_SIZE + 6, exit_tile.y * CELL_SIZE + 6), Vector2(CELL_SIZE - 12, CELL_SIZE - 12))
+				draw_rect(exit_rect, Color(0.34, 0.86, 0.66, 0.18), true)
+				draw_rect(exit_rect, Color(0.44, 0.96, 0.76, 1.0), false, 3.0)
+				draw_circle(exit_rect.get_center(), 6.0, Color(0.90, 1.0, 0.92, 1.0))
+	elif objective_type == "reach_core_with_mutant":
+		var core_coords: Array = objective.get("core_tile", [99, 99])
+		if core_coords.size() >= 2:
+			var core_tile: Vector2i = Vector2i(int(core_coords[0]), int(core_coords[1]))
+			if is_inside(core_tile):
+				var core_rect: Rect2 = Rect2(Vector2(core_tile.x * CELL_SIZE + 6, core_tile.y * CELL_SIZE + 6), Vector2(CELL_SIZE - 12, CELL_SIZE - 12))
+				draw_rect(core_rect, Color(0.92, 0.32, 0.68, 0.16), true)
+				draw_rect(core_rect, Color(0.98, 0.40, 0.76, 1.0), false, 3.0)
+				draw_circle(core_rect.get_center(), 6.0, Color(1.0, 0.92, 0.98, 1.0))
 
 
 func _draw_selected_skill_markers(battle_controller: BattleController) -> void:

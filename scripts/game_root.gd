@@ -200,6 +200,10 @@ func _run_qa_script_if_needed() -> void:
 			await _run_auto_clear_day01_script()
 		"auto_combo_night01":
 			await _run_auto_combo_night01_script()
+		"auto_check_day02":
+			await _run_auto_check_day02_script()
+		"auto_check_night02":
+			await _run_auto_check_night02_script()
 		_:
 			RuntimeLog.write_log("qa", "unknown script", {"script_name": script_name})
 
@@ -616,6 +620,62 @@ func _build_night01_combo_summary(target: BattleUnit, terrain_result: Dictionary
 	]
 
 
+func _run_auto_check_day02_script() -> void:
+	var villagers: Array[BattleUnit] = []
+	for unit in battle_scene.get_all_living_units():
+		if is_instance_valid(unit) and unit.get_id() == "unit_villager":
+			villagers.append(unit)
+	if villagers.size() < 2:
+		RuntimeLog.write_log("qa", "auto check day02 failed", {"reason": "missing_villagers"})
+		return
+	var exit_tile: Vector2i = Vector2i(6, 1)
+	battle_scene.action_resolver.move_unit(villagers[0], Vector2i(5, 1), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene.action_resolver.move_unit(villagers[1], Vector2i(5, 5), {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene._run_neutral_phase_if_needed()
+	battle_scene.refresh_ui_state()
+	_assert_tutorial_step("day02_exit_progress_updates", battle_scene.objective_progress >= 1, {
+		"objective_progress": battle_scene.objective_progress,
+		"villager_a": [villagers[0].grid_pos.x, villagers[0].grid_pos.y],
+		"villager_b": [villagers[1].grid_pos.x, villagers[1].grid_pos.y]
+	})
+	_assert_tutorial_step("day02_villager_reaches_exit", villagers[0].grid_pos == exit_tile or villagers[1].grid_pos == exit_tile, {
+		"exit_tile": [exit_tile.x, exit_tile.y],
+		"villager_a": [villagers[0].grid_pos.x, villagers[0].grid_pos.y],
+		"villager_b": [villagers[1].grid_pos.x, villagers[1].grid_pos.y]
+	})
+	RuntimeLog.write_log("qa", "day02 escort summary", {
+		"objective_progress": battle_scene.objective_progress,
+		"villager_a": [villagers[0].grid_pos.x, villagers[0].grid_pos.y],
+		"villager_b": [villagers[1].grid_pos.x, villagers[1].grid_pos.y]
+	})
+	await RenderingServer.frame_post_draw
+
+
+func _run_auto_check_night02_script() -> void:
+	var breakthrough_unit: BattleUnit = _find_unit_by_id("unit_mutant_basic")
+	if breakthrough_unit == null:
+		RuntimeLog.write_log("qa", "auto check night02 failed", {"reason": "missing_breakthrough_unit"})
+		return
+	var core_tile: Vector2i = Vector2i(5, 6)
+	battle_scene.action_resolver.move_unit(breakthrough_unit, core_tile, {"movement_type": "qa_setup", "forced": true, "skip_after_action": true})
+	battle_scene._refresh_objective_progress()
+	battle_scene._check_battle_end()
+	_assert_tutorial_step("night02_core_progress_updates", battle_scene.objective_progress >= 1, {
+		"objective_progress": battle_scene.objective_progress,
+		"unit_cell": [breakthrough_unit.grid_pos.x, breakthrough_unit.grid_pos.y]
+	})
+	_assert_tutorial_step("night02_breakthrough_victory", battle_scene.battle_ui.is_result_locked(), {
+		"result_locked": battle_scene.battle_ui.is_result_locked(),
+		"message": battle_scene.battle_ui.get_message_text()
+	})
+	RuntimeLog.write_log("qa", "night02 breakthrough summary", {
+		"objective_progress": battle_scene.objective_progress,
+		"result_locked": battle_scene.battle_ui.is_result_locked(),
+		"message": battle_scene.battle_ui.get_message_text()
+	})
+	await RenderingServer.frame_post_draw
+
+
 func _build_tutorial_intro_text(encounter_id: String) -> String:
 	var tutorial_id: String = str(_qa_options.get("tutorial_id", ""))
 	if tutorial_id.is_empty():
@@ -717,6 +777,10 @@ func _resolve_tutorial_report_id() -> String:
 			return "tutorial_day01_walkthrough"
 		"auto_combo_night01":
 			return "tutorial_night01_hunt_combo"
+		"auto_check_day02":
+			return "auto_check_day02"
+		"auto_check_night02":
+			return "auto_check_night02"
 		_:
 			return ""
 

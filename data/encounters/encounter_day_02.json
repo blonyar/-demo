@@ -23,5 +23,7 @@
     "type": "escort_neutral_to_exit",
     "value": 2,
     "exit_tile": [6, 1]
-  }
+  },
+  "objective_description": "护送两名平民撤到右上角出口。先用工兵封路，再让盾卫和射手掩护撤离路线。",
+  "failure_hint": "如果平民死光就会失败。路障位在 (3,2) 和 (4,4)，优先切断跃袭体切后排的路线。"
 }
