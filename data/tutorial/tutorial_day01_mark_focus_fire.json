@@ -1,0 +1,13 @@
+{
+  "id": "tutorial_day01_mark_focus_fire",
+  "title": "战术标记集火演示",
+  "description": "展示如何先给最先冲线的感染体挂上战术标记，再用射手与前排一起完成稳定集火。",
+  "category": "mechanic",
+  "difficulty": "beginner",
+  "duration_estimate": "1分钟",
+  "key_concepts": ["战术标记", "集火顺序", "高威胁优先级", "白天反打"],
+  "prerequisites": ["tutorial_day01_walkthrough"],
+  "encounter_id": "encounter_day_01",
+  "script_name": "auto_clear_day01",
+  "step_delay": 1.0
+}

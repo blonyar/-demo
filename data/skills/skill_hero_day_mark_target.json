@@ -6,6 +6,7 @@
   "target_filter": "enemy",
   "range": 4,
   "area_pattern": "single",
+  "action_point_cost": 1,
   "cooldown": 2,
   "apply_status": [
     {

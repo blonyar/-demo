@@ -13,7 +13,8 @@
   },
   "skills": [
     "skill_hero_day_command_move",
-    "skill_hero_day_mark_target"
+    "skill_hero_day_mark_target",
+    "skill_hero_day_hold_line"
   ],
   "ai_type": "player_controlled"
 }

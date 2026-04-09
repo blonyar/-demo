@@ -7,6 +7,13 @@ signal tutorial_demo_requested(tutorial_id: String)
 signal quit_requested
 
 
+const HUB_TITLE_KEY: String = "ui.menu_hub_title"
+const HUB_HINT_KEY: String = "ui.menu_hub_hint"
+const HUB_DEFAULT_INFO_KEY: String = "ui.menu_hub_default_info"
+const HUB_SETTINGS_SUMMARY_KEY: String = "ui.menu_settings_summary"
+const HUB_TUTORIAL_EMPTY_KEY: String = "ui.menu_tutorial_empty"
+const HUB_TUTORIAL_PREVIEW_FALLBACK_KEY: String = "ui.menu_tutorial_preview_fallback"
+
 @onready var main_panel: Panel = $Panel
 @onready var hub_map_panel: Panel = $HubMapPanel
 @onready var hub_info_label: Label = $HubMapPanel/HubMapFrame/HubInfoLabel
@@ -70,8 +77,10 @@ func _on_continue_pressed() -> void:
 
 
 func _on_settings_pressed() -> void:
-	status_label.text = "设置暂未接入，当前先优先打通首个可玩 Demo"
-	RuntimeLog.write_log("menu", "open settings placeholder")
+	status_label.text = Loc.tr_text(HUB_SETTINGS_SUMMARY_KEY)
+	_show_hub_map("")
+	hub_info_label.text = Loc.tr_text(HUB_SETTINGS_SUMMARY_KEY)
+	RuntimeLog.write_log("menu", "show prototype settings summary")
 
 
 func _on_tutorial_demo_pressed() -> void:
@@ -134,8 +143,8 @@ func _apply_localized_texts() -> void:
 	tutorial_demo_button.text = Loc.tr_text("ui.menu_tutorial_demo")
 	settings_button.text = Loc.tr_text("ui.menu_settings")
 	quit_button.text = Loc.tr_text("ui.menu_quit")
-	$HubMapPanel/HubMapFrame/HubTitleLabel.text = "行动地图"
-	$HubMapPanel/HubMapFrame/HubHintLabel.text = "在地图上点位进入关卡或教学。先做白天，再做夜晚。"
+	$HubMapPanel/HubMapFrame/HubTitleLabel.text = Loc.tr_text(HUB_TITLE_KEY)
+	$HubMapPanel/HubMapFrame/HubHintLabel.text = Loc.tr_text(HUB_HINT_KEY)
 	stage_day01_button.text = Loc.tr_text("ui.day_01")
 	stage_night01_button.text = Loc.tr_text("ui.night_01")
 	stage_day02_button.text = Loc.tr_text("ui.day_02")
@@ -148,7 +157,7 @@ func _show_hub_map(default_preview_id: String) -> void:
 	main_panel.visible = false
 	hub_map_panel.visible = true
 	if default_preview_id.is_empty():
-		hub_info_label.text = "把鼠标移到地图点位上查看目标，直接点击进入。"
+		hub_info_label.text = Loc.tr_text(HUB_DEFAULT_INFO_KEY)
 	else:
 		_show_hub_preview(default_preview_id)
 
@@ -168,7 +177,19 @@ func _show_hub_preview(encounter_id: String) -> void:
 
 
 func _show_tutorial_preview() -> void:
-	hub_info_label.text = "教学演示点｜查看推荐打法，不再进旧文字页。后面这块会直接并进地图交互。"
+	if _tutorial_entries.is_empty():
+		hub_info_label.text = Loc.tr_text(HUB_TUTORIAL_EMPTY_KEY)
+		return
+	var tutorial_entry: Dictionary = _tutorial_entries[0]
+	var concepts_text: String = ", ".join(PackedStringArray(tutorial_entry.get("key_concepts", [])))
+	if concepts_text.is_empty():
+		concepts_text = Loc.tr_text(HUB_TUTORIAL_PREVIEW_FALLBACK_KEY)
+	hub_info_label.text = "%s｜%s\n%s\n%s" % [
+		str(tutorial_entry.get("title", Loc.tr_text("ui.menu_tutorial_demo"))),
+		str(tutorial_entry.get("duration_estimate", "")),
+		str(tutorial_entry.get("description", "")),
+		concepts_text
+	]
 
 
 func _start_first_tutorial_demo() -> void:

@@ -1,0 +1,13 @@
+{
+  "id": "tutorial_day01_hold_line",
+  "title": "固守号令布防演示",
+  "description": "展示白天第一关里如何先用盾卫卡住核心入口，再由指挥官补上固守号令，让前线进入警戒反打节奏。",
+  "category": "mechanic",
+  "difficulty": "beginner",
+  "duration_estimate": "1分钟",
+  "key_concepts": ["固守号令", "卡位布防", "警戒反打", "核心入口"],
+  "prerequisites": ["tutorial_day01_walkthrough"],
+  "encounter_id": "encounter_day_01",
+  "script_name": "auto_clear_day01",
+  "step_delay": 1.0
+}

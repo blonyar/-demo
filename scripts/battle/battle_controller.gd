@@ -217,7 +217,8 @@ func _restore_battle_snapshot(snapshot: Dictionary) -> void:
 		if restored_unit == null:
 			continue
 		restored_unit.current_hp = int(unit_state.get("current_hp", restored_unit.current_hp))
-		restored_unit.has_acted = bool(unit_state.get("has_acted", false))
+		restored_unit.max_action_points = int(unit_state.get("max_action_points", restored_unit.get_max_action_points()))
+		restored_unit.action_points = int(unit_state.get("action_points", restored_unit.max_action_points))
 		restored_unit.has_moved = bool(unit_state.get("has_moved", false))
 		restored_unit.move_points_remaining = int(unit_state.get("move_points_remaining", restored_unit.get_move()))
 		restored_unit.statuses = unit_state.get("statuses", {}).duplicate(true)
@@ -243,7 +244,8 @@ func _capture_battle_snapshot(reason: String) -> Dictionary:
 			"unit_id": unit.get_id(),
 			"grid_pos": [unit.grid_pos.x, unit.grid_pos.y],
 			"current_hp": unit.current_hp,
-			"has_acted": unit.has_acted,
+			"max_action_points": unit.max_action_points,
+			"action_points": unit.action_points,
 			"has_moved": unit.has_moved,
 			"move_points_remaining": unit.move_points_remaining,
 			"statuses": unit.statuses.duplicate(true)
@@ -433,16 +435,15 @@ func _execute_ai_action(unit: BattleUnit, action: Dictionary) -> void:
 			action_resolver.apply_skill(unit, skill_data, skill_target, skill_target_cell)
 		_:
 			pass
-	unit.mark_acted()
-	RuntimeLog.write_log("ai", "action resolved", {"unit": unit.get_id(), "type": action_type})
+	if action_type == "move":
+		unit.mark_acted()
+	RuntimeLog.write_log("ai", "action resolved", {"unit": unit.get_id(), "type": action_type, "ap": unit.action_points})
 	_cleanup_dead_units()
 
 
 func after_action(user: BattleUnit, target: BattleUnit = null) -> void:
 	_cleanup_dead_units()
 	board_controller.queue_redraw()
-	if turn_controller.current_side == get_current_player_faction() and user != null and is_instance_valid(user):
-		user.mark_acted()
 	var current_message: String = battle_ui.get_message_text()
 	var keep_context_message: bool = current_message.find("使用了") != -1 or current_message.find("攻击了") != -1 or current_message.find("移动到") != -1 or current_message.find("触发") != -1
 	if not keep_context_message and user != null and is_instance_valid(user):
@@ -452,7 +453,7 @@ func after_action(user: BattleUnit, target: BattleUnit = null) -> void:
 			battle_ui.set_message("%s 完成行动" % user.get_name_text())
 	refresh_ui_state(user)
 	if user != null and is_instance_valid(user):
-		RuntimeLog.write_log("battle", "after action", {"unit": user.get_id(), "moved": user.has_moved, "acted": user.has_acted})
+		RuntimeLog.write_log("battle", "after action", {"unit": user.get_id(), "moved": user.has_moved, "ap": user.action_points, "can_act": user.can_act()})
 	if turn_controller.current_side == get_current_player_faction():
 		refresh_enemy_intents()
 	_check_objective_progress(target)

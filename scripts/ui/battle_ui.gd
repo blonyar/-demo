@@ -101,7 +101,7 @@ func show_selected_unit(unit: BattleUnit, battle_controller: BattleController = 
 	inspect_panel.visible = true
 	inspect_title_label.text = Loc.tr_text("ui.inspect_title_selected")
 	unit_name_label.text = Loc.get_unit_name(unit.unit_data)
-	hp_label.text = Loc.tr_text("ui.hp_line") % [unit.current_hp, unit.move_points_remaining, unit.get_move(), (Loc.tr_text("ui.acted_yes") if unit.has_acted else Loc.tr_text("ui.acted_no"))]
+	hp_label.text = Loc.tr_text("ui.hp_line") % [unit.current_hp, unit.move_points_remaining, unit.get_move(), unit.action_points, unit.max_action_points]
 	status_label.text = "%s\n%s" % [_build_status_text(unit), _build_tile_text(unit, battle_controller)]
 	tactical_label.text = _build_tactical_text(unit, battle_controller)
 	intent_label.text = _build_intent_text(unit, battle_controller)
@@ -131,11 +131,11 @@ func refresh_unit_panel(unit: BattleUnit, battle_controller: BattleController = 
 	show_selected_unit(unit, battle_controller)
 
 
-func show_skill_list(skill_ids: Array) -> void:
+func show_skill_list(skill_ids: Array, unit: BattleUnit = null, config_loader: ConfigLoader = null) -> void:
 	current_skill_ids = skill_ids.duplicate()
 	skill_section_label.visible = not skill_ids.is_empty()
 	skill_list_label.text = ""
-	set_skill_buttons(current_skill_ids)
+	set_skill_buttons(current_skill_ids, unit, config_loader)
 	help_label.text = Loc.tr_text("ui.help_skill_pick") if not skill_ids.is_empty() else ""
 	help_label.visible = not skill_ids.is_empty()
 
@@ -245,17 +245,29 @@ func set_redo_enabled(value: bool) -> void:
 	redo_button.disabled = not value
 
 
-func set_skill_buttons(skill_ids: Array) -> void:
+func set_skill_buttons(skill_ids: Array, unit: BattleUnit = null, config_loader: ConfigLoader = null) -> void:
 	for i in range(_skill_buttons.size()):
 		var button: Button = _skill_buttons[i]
 		if i < skill_ids.size():
+			var skill_id: String = str(skill_ids[i])
+			var skill_name: String = Loc.tr_text("skill.%s" % skill_id, skill_id)
+			var ap_cost: int = 1
+			var skill_text: String = "%d. %s" % [i + 1, skill_name]
 			button.visible = true
 			button.disabled = false
-			button.text = "%d. %s" % [i + 1, Loc.tr_text("skill.%s" % str(skill_ids[i]), str(skill_ids[i]))]
+			if config_loader != null:
+				var skill_data: Dictionary = config_loader.load_skill(skill_id)
+				ap_cost = max(1, int(skill_data.get("action_point_cost", 1)))
+				skill_text = "%s [%dAP]" % [skill_text, ap_cost]
+				if unit != null and not unit.has_action_points_for(skill_data):
+					button.disabled = true
+			button.set_meta("skill_ap_cost", ap_cost)
+			button.text = skill_text
 		else:
 			button.visible = false
 			button.disabled = true
 			button.text = ""
+			button.remove_meta("skill_ap_cost")
 	_refresh_skill_button_selection()
 
 
@@ -309,7 +321,9 @@ func _refresh_skill_button_selection() -> void:
 		button.scale = Vector2(1.02, 1.02) if is_selected else Vector2.ONE
 		if i < current_skill_ids.size():
 			var skill_name: String = Loc.tr_text("skill.%s" % str(current_skill_ids[i]), str(current_skill_ids[i]))
-			button.text = Loc.tr_text("ui.skill_selected_badge") % skill_name if is_selected else "%d. %s" % [i + 1, skill_name]
+			var ap_cost: int = int(button.get_meta("skill_ap_cost", 1))
+			var skill_label: String = "%d. %s [%dAP]" % [i + 1, skill_name, ap_cost]
+			button.text = Loc.tr_text("ui.skill_selected_badge") % ("%s [%dAP]" % [skill_name, ap_cost]) if is_selected else skill_label
 
 
 func is_result_locked() -> bool:
@@ -487,6 +501,8 @@ func _build_skill_combo_tip(skill_id: String) -> String:
 			return Loc.tr_text("ui.skill_combo_mark")
 		"skill_hero_day_command_move":
 			return Loc.tr_text("ui.skill_combo_command_move")
+		"skill_hero_day_hold_line":
+			return Loc.tr_text("ui.skill_combo_hold_line")
 		"skill_human_shield_bash":
 			return Loc.tr_text("ui.skill_combo_shield_bash")
 		"skill_human_barricade":

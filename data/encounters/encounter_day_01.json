@@ -11,7 +11,7 @@
   "enemy_units": [
     { "unit_id": "unit_mutant_basic_day01", "pos": [6, 1] },
     { "unit_id": "unit_mutant_basic_day01", "pos": [6, 3] },
-    { "unit_id": "unit_mutant_basic_day01", "pos": [6, 5] }
+    { "unit_id": "unit_mutant_basic_day01", "pos": [6, 4] }
   ],
   "neutral_units": [],
   "objective": {
@@ -19,6 +19,6 @@
     "value": 3,
     "fail_if_enemy_reaches_tile": [5, 6]
   },
-  "objective_description": "守住右下方核心区 3 回合，并抓住最先冲线的感染体做集火反击。",
-  "failure_hint": "如果变异体踩到核心格 (5,6)，你会立刻失败。先让盾卫卡住主路，再用标记和远程集火最前面的目标。"
+  "objective_description": "守住右下方核心区 3 回合。第一拍先让盾卫卡住核心路口，再用指挥官补上固守号令，最后抓住最先冲线的感染体做集火反击。",
+  "failure_hint": "如果变异体踩到核心格 (5,6)，你会立刻失败。首回合优先守住 (5,6) 与 (4,6)，把最靠近核心的敌人标记后交给射手和前排收掉。"
 }

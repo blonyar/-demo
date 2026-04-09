@@ -6,6 +6,7 @@
   "target_filter": "ally",
   "range": 3,
   "area_pattern": "single",
+  "action_point_cost": 1,
   "cooldown": 2,
   "effect": {
     "type": "grant_extra_move",

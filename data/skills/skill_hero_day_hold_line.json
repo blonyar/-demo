@@ -1,0 +1,18 @@
+{
+  "id": "skill_hero_day_hold_line",
+  "name": "固守号令",
+  "owner_faction": "human",
+  "target_type": "unit",
+  "target_filter": "ally",
+  "range": 3,
+  "area_pattern": "single",
+  "action_point_cost": 2,
+  "cooldown": 2,
+  "apply_status": [
+    {
+      "status_id": "status_overwatch_ready",
+      "duration": 1,
+      "value": 1
+    }
+  ]
+}

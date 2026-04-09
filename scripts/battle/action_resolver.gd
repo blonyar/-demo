@@ -12,6 +12,8 @@ class_name ActionResolver
 func apply_basic_attack(attacker: BattleUnit, target: BattleUnit) -> void:
 	if not _validate_units(attacker, target):
 		return
+	if not attacker.has_action_points_for_attack():
+		return
 	var attack_data: Dictionary = attacker.get_attack_data()
 	var damage: int = int(attack_data.get("damage", 0))
 	var infection_bonus: int = 0
@@ -28,6 +30,7 @@ func apply_basic_attack(attacker: BattleUnit, target: BattleUnit) -> void:
 	target.take_damage(damage)
 	if infection_bonus > 0 and target.is_alive():
 		infection_system.add_infection(target, infection_bonus)
+	attacker.mark_acted()
 	battle_controller.after_action(attacker, target)
 
 
@@ -35,6 +38,8 @@ func apply_skill(user: BattleUnit, skill_data: Dictionary, target_unit: BattleUn
 	if user == null or not is_instance_valid(user):
 		return
 	if skill_data.is_empty():
+		return
+	if not user.has_action_points_for(skill_data):
 		return
 	RuntimeLog.write_log("combat", "use skill", {"user": user.get_id(), "skill_id": str(skill_data.get("id", "")), "cell": [target_cell.x, target_cell.y], "target": "" if target_unit == null else target_unit.get_id()})
 
@@ -75,13 +80,13 @@ func apply_skill(user: BattleUnit, skill_data: Dictionary, target_unit: BattleUn
 	match effect_type:
 		"grant_extra_move":
 			if actual_target != null and is_instance_valid(actual_target):
-				actual_target.has_acted = false
 				actual_target.move_points_remaining = min(actual_target.get_move(), actual_target.move_points_remaining + max(1, int(effect_data.get("value", 1))))
 				actual_target.has_moved = actual_target.move_points_remaining < actual_target.get_move()
 				actual_target._update_turn_modulate()
 		"purify_terrain":
 			terrain_manager.remove_terrain(target_cell)
 
+	user.spend_action_points(user.get_skill_cost(skill_data))
 	battle_controller.after_action(user, actual_target)
 
 

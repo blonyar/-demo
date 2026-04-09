@@ -5,7 +5,8 @@ class_name BattleUnit
 var unit_data: Dictionary = {}
 var current_hp: int = 1
 var grid_pos: Vector2i = Vector2i.ZERO
-var has_acted: bool = false
+var action_points: int = 0
+var max_action_points: int = 0
 var has_moved: bool = false
 var move_points_remaining: int = 0
 var statuses: Dictionary = {}
@@ -22,9 +23,10 @@ func setup(data: Dictionary, spawn_grid_pos: Vector2i) -> void:
 	unit_data = data
 	current_hp = unit_data.get("max_hp", 1)
 	grid_pos = spawn_grid_pos
-	has_acted = false
 	has_moved = false
 	move_points_remaining = get_move()
+	max_action_points = get_max_action_points()
+	action_points = max_action_points
 	statuses.clear()
 	_refresh_visuals()
 
@@ -72,6 +74,20 @@ func get_skills() -> Array:
 	return unit_data.get("skills", [])
 
 
+func get_max_action_points() -> int:
+	return int(unit_data.get("action_points", 2))
+
+
+func get_skill_cost(skill_data: Dictionary) -> int:
+	if skill_data.is_empty():
+		return 0
+	return max(1, int(skill_data.get("action_point_cost", 1)))
+
+
+func get_attack_cost() -> int:
+	return max(1, max_action_points)
+
+
 func is_alive() -> bool:
 	return current_hp > 0
 
@@ -81,7 +97,7 @@ func is_hero() -> bool:
 
 
 func can_act() -> bool:
-	return is_alive() and not has_acted
+	return is_alive() and action_points > 0
 
 
 func can_move() -> bool:
@@ -92,10 +108,19 @@ func can_take_turn_action() -> bool:
 	return is_alive() and (can_move() or can_act())
 
 
+func has_action_points_for(skill_data: Dictionary) -> bool:
+	return action_points >= get_skill_cost(skill_data)
+
+
+func has_action_points_for_attack() -> bool:
+	return action_points >= get_attack_cost()
+
+
 func reset_turn() -> void:
-	has_acted = false
 	has_moved = false
 	move_points_remaining = get_move()
+	max_action_points = get_max_action_points()
+	action_points = max_action_points
 	if statuses.has("status_slowed_by_net"):
 		move_points_remaining = max(1, move_points_remaining - 1)
 	modulate = Color(1, 1, 1, 1)
@@ -110,7 +135,17 @@ func set_grid_position(value: Vector2i) -> void:
 
 
 func mark_acted() -> void:
-	has_acted = true
+	action_points = 0
+	_update_turn_modulate()
+
+
+func spend_action_points(cost: int) -> void:
+	action_points = max(0, action_points - max(cost, 0))
+	_update_turn_modulate()
+
+
+func restore_action_points(value: int) -> void:
+	action_points = min(max_action_points, action_points + max(value, 0))
 	_update_turn_modulate()
 
 
@@ -121,7 +156,7 @@ func spend_move_points(cost: int) -> void:
 
 
 func _update_turn_modulate() -> void:
-	if has_acted and not can_move():
+	if action_points <= 0 and not can_move():
 		modulate = Color(0.75, 0.75, 0.75, 1.0)
 	else:
 		modulate = Color(1, 1, 1, 1)

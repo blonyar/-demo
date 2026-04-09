@@ -5,6 +5,7 @@
   "target_type": "self",
   "range": 4,
   "area_pattern": "line",
+  "action_point_cost": 2,
   "cooldown": 2,
   "apply_status": [
     {
