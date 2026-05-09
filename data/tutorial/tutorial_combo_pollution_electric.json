@@ -4,6 +4,8 @@
   "description": "展示单位先踏入污染区、获得沾染状态，再进入电网触发额外联动收益。",
   "category": "mechanic",
   "difficulty": "beginner",
+  "mode": "demo",
+  "completion_flag": "tutorial_combo_pollution_electric",
   "duration_estimate": "1-2分钟",
   "key_concepts": ["污染状态", "电网联动", "先铺垫后兑现"],
   "prerequisites": ["tutorial_day01_walkthrough"],

@@ -1,12 +1,12 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://6j2f20ue1rn4"]
 
-[ext_resource type="Script" path="res://scripts/game_root.gd" id="1_root"]
+[ext_resource type="Script" uid="uid://bfyvp5sedsa1y" path="res://scripts/game_root.gd" id="1_root"]
 [ext_resource type="PackedScene" path="res://scenes/main_menu.tscn" id="2_menu"]
 [ext_resource type="PackedScene" path="res://scenes/battle/battle_scene.tscn" id="3_battle"]
 
-[node name="GameRoot" type="Node"]
+[node name="GameRoot" type="Node" unique_id=1353556634]
 script = ExtResource("1_root")
 
-[node name="MainMenu" parent="." instance=ExtResource("2_menu")]
+[node name="MainMenu" parent="." unique_id=1052495732 instance=ExtResource("2_menu")]
 
-[node name="BattleScene" parent="." instance=ExtResource("3_battle")]
+[node name="BattleScene" parent="." unique_id=2125212816 instance=ExtResource("3_battle")]

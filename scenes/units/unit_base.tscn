@@ -5,50 +5,195 @@
 [node name="UnitBase" type="Node2D"]
 script = ExtResource("1_unit")
 
+[node name="Shadow" type="ColorRect" parent="."]
+offset_left = -20.0
+offset_top = 20.0
+offset_right = 20.0
+offset_bottom = 30.0
+color = Color(0, 0, 0, 0.28)
+
 [node name="SelectionRing" type="ColorRect" parent="."]
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+color = Color(0.97, 0.87, 0.33, 0.24)
+
+[node name="FactionRing" type="ColorRect" parent="."]
 offset_left = -28.0
 offset_top = -28.0
 offset_right = 28.0
 offset_bottom = 28.0
-color = Color(0.97, 0.87, 0.33, 0.35)
+color = Color(0.22, 0.56, 0.86, 1)
 
-[node name="FactionRing" type="ColorRect" parent="."]
-offset_left = -24.0
-offset_top = -24.0
-offset_right = 24.0
-offset_bottom = 24.0
-color = Color(0.3, 0.4, 0.6, 1)
+[node name="BasePlate" type="ColorRect" parent="."]
+offset_left = -20.0
+offset_top = 14.0
+offset_right = 20.0
+offset_bottom = 26.0
+color = Color(0.12, 0.17, 0.22, 0.95)
+
+[node name="RolePipLeft" type="ColorRect" parent="."]
+offset_left = -26.0
+offset_top = 2.0
+offset_right = -18.0
+offset_bottom = 10.0
+color = Color(0.92, 0.96, 1, 0.8)
+
+[node name="RolePipRight" type="ColorRect" parent="."]
+offset_left = 18.0
+offset_top = 2.0
+offset_right = 26.0
+offset_bottom = 10.0
+color = Color(0.92, 0.96, 1, 0.8)
 
 [node name="BodySprite" type="ColorRect" parent="."]
-offset_left = -18.0
-offset_top = -18.0
-offset_right = 18.0
-offset_bottom = 18.0
+offset_left = -14.0
+offset_top = -6.0
+offset_right = 14.0
+offset_bottom = 20.0
 color = Color(0.8, 0.8, 0.8, 1)
 
-[node name="HeroBadge" type="ColorRect" parent="."]
-offset_left = 10.0
-offset_top = -28.0
-offset_right = 24.0
+[node name="AccentBar" type="ColorRect" parent="."]
+offset_left = -18.0
+offset_top = 4.0
+offset_right = 18.0
+offset_bottom = 10.0
+color = Color(0.92, 0.96, 1, 0.82)
+
+[node name="HeadSprite" type="ColorRect" parent="."]
+offset_left = -8.0
+offset_top = -20.0
+offset_right = 8.0
+offset_bottom = -4.0
+color = Color(0.9, 0.9, 0.9, 1)
+
+[node name="RoleBadge" type="ColorRect" parent="."]
+offset_left = -19.0
+offset_top = -35.0
+offset_right = 19.0
+offset_bottom = -15.0
+color = Color(0.14, 0.18, 0.26, 0.95)
+
+[node name="RoleGlyph" type="Label" parent="."]
+offset_left = -19.0
+offset_top = -36.0
+offset_right = 1.0
 offset_bottom = -14.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 13
+text = "●"
+
+[node name="RoleTextLabel" type="Label" parent="."]
+offset_left = -1.0
+offset_top = -35.0
+offset_right = 20.0
+offset_bottom = -15.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 8
+text = "GEN"
+
+[node name="HeroBadge" type="ColorRect" parent="."]
+offset_left = 15.0
+offset_top = -31.0
+offset_right = 34.0
+offset_bottom = -10.0
 color = Color(0.95, 0.76, 0.28, 1)
+
+[node name="HeroGlyph" type="Label" parent="."]
+offset_left = 15.0
+offset_top = -32.0
+offset_right = 34.0
+offset_bottom = -9.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 12
+text = "★"
+
+[node name="IconBadge" type="ColorRect" parent="."]
+offset_left = -33.0
+offset_top = -16.0
+offset_right = -9.0
+offset_bottom = 8.0
+color = Color(0.12, 0.17, 0.26, 0.96)
+
+[node name="IconLabel" type="Label" parent="."]
+offset_left = -33.0
+offset_top = -17.0
+offset_right = -9.0
+offset_bottom = 9.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 14
+text = "◆"
 
 [node name="StatusAnchor" type="Node2D" parent="."]
 
+[node name="MovePips" type="Node2D" parent="."]
+
+[node name="MovePip1" type="ColorRect" parent="MovePips"]
+offset_left = -18.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 16.0
+color = Color(0.48, 0.84, 1, 0.96)
+
+[node name="MovePip2" type="ColorRect" parent="MovePips"]
+offset_left = -10.0
+offset_top = 12.0
+offset_right = -4.0
+offset_bottom = 16.0
+color = Color(0.48, 0.84, 1, 0.96)
+
+[node name="MovePip3" type="ColorRect" parent="MovePips"]
+offset_left = -2.0
+offset_top = 12.0
+offset_right = 4.0
+offset_bottom = 16.0
+color = Color(0.48, 0.84, 1, 0.96)
+
+[node name="MovePip4" type="ColorRect" parent="MovePips"]
+offset_left = 6.0
+offset_top = 12.0
+offset_right = 12.0
+offset_bottom = 16.0
+color = Color(0.48, 0.84, 1, 0.96)
+
+[node name="ActionPips" type="Node2D" parent="."]
+
+[node name="ActionPip1" type="ColorRect" parent="ActionPips"]
+offset_left = -10.0
+offset_top = 18.0
+offset_right = -2.0
+offset_bottom = 22.0
+color = Color(1, 0.82, 0.34, 0.98)
+
+[node name="ActionPip2" type="ColorRect" parent="ActionPips"]
+offset_left = 2.0
+offset_top = 18.0
+offset_right = 10.0
+offset_bottom = 22.0
+color = Color(1, 0.82, 0.34, 0.98)
+
 [node name="NameLabel" type="Label" parent="."]
-offset_left = -34.0
-offset_top = -50.0
-offset_right = 34.0
-offset_bottom = -30.0
+offset_left = -38.0
+offset_top = -56.0
+offset_right = 38.0
+offset_bottom = -38.0
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 10
-text = "Unit"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 9
+text = "ALLY"
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 
 [node name="HpLabel" type="Label" parent="."]
-offset_left = -24.0
-offset_top = 24.0
-offset_right = 24.0
-offset_bottom = 44.0
+offset_left = -28.0
+offset_top = 28.0
+offset_right = 28.0
+offset_bottom = 46.0
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 10
 text = "HP 1"
+theme_override_colors/font_color = Color(0.98, 0.94, 0.82, 1)

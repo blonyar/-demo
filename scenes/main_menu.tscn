@@ -74,26 +74,37 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -210.0
-offset_right = 260.0
-offset_bottom = 210.0
+offset_left = -284.0
+offset_top = -228.0
+offset_right = 284.0
+offset_bottom = 228.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_menu_main")
+
+[node name="PanelAccent" type="ColorRect" parent="Panel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 26.0
+offset_top = 16.0
+offset_right = -26.0
+offset_bottom = 20.0
+grow_horizontal = 2
+color = Color(0.92, 0.72, 0.32, 0.9)
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = -24.0
-offset_bottom = -24.0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = -30.0
+offset_bottom = -28.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="TitleLabel" type="Label" parent="Panel/VBoxContainer"]
 layout_mode = 2
@@ -109,38 +120,264 @@ theme_override_colors/font_color = Color(0.66, 0.82, 0.96, 1)
 text = "白天守卫 / 夜晚感染"
 horizontal_alignment = 1
 
+[node name="MenuLeadLabel" type="Label" parent="Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.82, 0.88, 0.96, 0.95)
+autowrap_mode = 3
+text = "在据点之间切换防守与感染。优先选择已开放节点，按地图提示推进日夜战线。"
+horizontal_alignment = 1
+
 [node name="StartButton" type="Button" parent="Panel/VBoxContainer"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "开始游戏"
 
 [node name="ContinueButton" type="Button" parent="Panel/VBoxContainer"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "继续上次关卡"
 
 [node name="TutorialDemoButton" type="Button" parent="Panel/VBoxContainer"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "观看教学演示"
 
 [node name="SettingsButton" type="Button" parent="Panel/VBoxContainer"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "设置"
 
 [node name="QuitButton" type="Button" parent="Panel/VBoxContainer"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "退出"
 
 [node name="StatusLabel" type="Label" parent="Panel/VBoxContainer"]
 layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
 autowrap_mode = 3
 horizontal_alignment = 1
 text = ""
 theme_override_colors/font_color = Color(0.76, 0.18, 0.18, 1)
+
+[node name="SettingsPanel" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="SettingsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.03, 0.05, 0.52)
+
+[node name="SettingsFrame" type="Panel" parent="SettingsPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -206.0
+offset_right = 280.0
+offset_bottom = 206.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_sub")
+
+[node name="SettingsMargin" type="MarginContainer" parent="SettingsPanel/SettingsFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 20.0
+offset_right = -22.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SettingsVBox" type="VBoxContainer" parent="SettingsPanel/SettingsFrame/SettingsMargin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="SettingsHeader" type="HBoxContainer" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SettingsTitleLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.94, 0.97, 1, 1)
+text = "设置"
+
+[node name="SettingsCloseButton" type="Button" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsHeader"]
+custom_minimum_size = Vector2(96, 36)
+layout_mode = 2
+text = "关闭"
+
+[node name="SettingsSummaryLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.90, 0.96, 1)
+autowrap_mode = 3
+text = "当前调整会立即保存到本地档案。切换语言后，菜单和行动地图标签会立刻刷新。"
+
+[node name="SettingsCard" type="Panel" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox"]
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_main")
+
+[node name="SettingsCardMargin" type="MarginContainer" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SettingsCardVBox" type="VBoxContainer" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LocaleSectionLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.68, 0.88, 1, 1)
+text = "语言"
+
+[node name="LocaleRow" type="HBoxContainer" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LocaleLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/LocaleRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+text = "界面语言"
+vertical_alignment = 1
+
+[node name="LocaleZhButton" type="Button" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/LocaleRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "中文"
+
+[node name="LocaleEnButton" type="Button" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/LocaleRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "English"
+
+[node name="VolumeSectionLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.68, 0.88, 1, 1)
+text = "音量"
+
+[node name="MasterRow" type="HBoxContainer" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MasterLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/MasterRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+text = "总音量"
+vertical_alignment = 1
+
+[node name="MasterSlider" type="HSlider" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/MasterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MasterValueLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/MasterRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+text = "100%"
+vertical_alignment = 1
+
+[node name="MusicRow" type="HBoxContainer" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MusicLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/MusicRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+text = "音乐"
+vertical_alignment = 1
+
+[node name="MusicSlider" type="HSlider" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MusicValueLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/MusicRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+text = "100%"
+vertical_alignment = 1
+
+[node name="SfxRow" type="HBoxContainer" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SfxLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/SfxRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+text = "音效"
+vertical_alignment = 1
+
+[node name="SfxSlider" type="HSlider" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="SfxValueLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox/SettingsCard/SettingsCardMargin/SettingsCardVBox/SfxRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+text = "100%"
+vertical_alignment = 1
+
+[node name="SettingsHelpLabel" type="Label" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.89, 0.96, 1)
+autowrap_mode = 3
+text = "音量滑条会同步写入档案，并在存在对应音频总线时立即生效。正式按键和画质选项仍保留给后续迭代。"
+
+[node name="SettingsBackButton" type="Button" parent="SettingsPanel/SettingsFrame/SettingsMargin/SettingsVBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "返回"
 
 [node name="HubMapPanel" type="Panel" parent="."]
 visible = false
@@ -158,10 +395,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -420.0
-offset_top = -250.0
-offset_right = 420.0
-offset_bottom = 250.0
+offset_left = -448.0
+offset_top = -266.0
+offset_right = 448.0
+offset_bottom = 266.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_menu_sub")
@@ -188,10 +425,30 @@ text = "在地图上点位进入关卡或教学。先做白天，再做夜晚。
 [node name="HubMapCanvas" type="ColorRect" parent="HubMapPanel/HubMapFrame"]
 layout_mode = 1
 offset_left = 28.0
-offset_top = 96.0
-offset_right = 792.0
-offset_bottom = 392.0
+offset_top = 104.0
+offset_right = 840.0
+offset_bottom = 396.0
 color = Color(0.10, 0.14, 0.18, 0.94)
+
+[node name="MapSectionDayLabel" type="Label" parent="HubMapPanel/HubMapFrame/HubMapCanvas"]
+layout_mode = 1
+offset_left = 36.0
+offset_top = 22.0
+offset_right = 188.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.98, 0.86, 0.54, 1)
+text = "DAY ROUTE"
+
+[node name="MapSectionNightLabel" type="Label" parent="HubMapPanel/HubMapFrame/HubMapCanvas"]
+layout_mode = 1
+offset_left = 620.0
+offset_top = 232.0
+offset_right = 778.0
+offset_bottom = 258.0
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.70, 0.96, 0.82, 1)
+text = "NIGHT ROUTE"
 
 [node name="MapRoadA" type="ColorRect" parent="HubMapPanel/HubMapFrame/HubMapCanvas"]
 layout_mode = 1
@@ -227,59 +484,67 @@ color = Color(0.28, 0.82, 0.46, 0.16)
 
 [node name="StageDay01Button" type="Button" parent="HubMapPanel/HubMapFrame/HubMapCanvas"]
 layout_mode = 1
-offset_left = 92.0
-offset_top = 88.0
-offset_right = 214.0
-offset_bottom = 136.0
+offset_left = 88.0
+offset_top = 78.0
+offset_right = 236.0
+offset_bottom = 138.0
 text = "白天 01"
 
 [node name="StageNight01Button" type="Button" parent="HubMapPanel/HubMapFrame/HubMapCanvas"]
 layout_mode = 1
-offset_left = 262.0
-offset_top = 142.0
-offset_right = 384.0
-offset_bottom = 190.0
+offset_left = 264.0
+offset_top = 132.0
+offset_right = 412.0
+offset_bottom = 192.0
 text = "夜晚 01"
 
 [node name="StageDay02Button" type="Button" parent="HubMapPanel/HubMapFrame/HubMapCanvas"]
 layout_mode = 1
-offset_left = 430.0
-offset_top = 98.0
-offset_right = 552.0
-offset_bottom = 146.0
+offset_left = 454.0
+offset_top = 84.0
+offset_right = 602.0
+offset_bottom = 144.0
 text = "白天 02"
 
 [node name="StageNight02Button" type="Button" parent="HubMapPanel/HubMapFrame/HubMapCanvas"]
 layout_mode = 1
-offset_left = 588.0
-offset_top = 212.0
-offset_right = 710.0
-offset_bottom = 260.0
+offset_left = 648.0
+offset_top = 198.0
+offset_right = 796.0
+offset_bottom = 258.0
 text = "夜晚 02"
 
 [node name="TutorialMapButton" type="Button" parent="HubMapPanel/HubMapFrame/HubMapCanvas"]
 layout_mode = 1
-offset_left = 318.0
-offset_top = 30.0
-offset_right = 472.0
-offset_bottom = 72.0
+offset_left = 332.0
+offset_top = 18.0
+offset_right = 510.0
+offset_bottom = 70.0
 text = "教学演示"
+
+[node name="HubInfoBacking" type="ColorRect" parent="HubMapPanel/HubMapFrame"]
+layout_mode = 1
+offset_left = 28.0
+offset_top = 410.0
+offset_right = 840.0
+offset_bottom = 482.0
+color = Color(0.06, 0.10, 0.16, 0.88)
 
 [node name="HubInfoLabel" type="Label" parent="HubMapPanel/HubMapFrame"]
 layout_mode = 1
 offset_left = 28.0
-offset_top = 406.0
-offset_right = 700.0
-offset_bottom = 460.0
-theme_override_font_sizes/font_size = 14
+offset_top = 420.0
+offset_right = 708.0
+offset_bottom = 476.0
+theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.90, 0.95, 1, 1)
 autowrap_mode = 3
 text = ""
 
 [node name="HubBackButton" type="Button" parent="HubMapPanel/HubMapFrame"]
 layout_mode = 1
-offset_left = 664.0
-offset_top = 406.0
-offset_right = 792.0
-offset_bottom = 446.0
+offset_left = 698.0
+offset_top = 422.0
+offset_right = 840.0
+offset_bottom = 468.0
 text = "返回"

@@ -2,12 +2,12 @@
   "id": "unit_mutant_basic_day01",
   "name": "先头感染体",
   "faction": "mutant",
-  "max_hp": 4,
+  "max_hp": 5,
   "move": 3,
   "attack": {
     "range_min": 1,
     "range_max": 1,
-    "damage": 1,
+    "damage": 2,
     "damage_type": "infection"
   },
   "skills": [

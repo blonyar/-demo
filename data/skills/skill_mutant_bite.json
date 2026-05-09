@@ -7,7 +7,7 @@
   "range": 1,
   "area_pattern": "single",
   "cooldown": 0,
-  "damage": 1,
+  "damage": 2,
   "apply_status": [
     {
       "status_id": "status_infection_stack",

@@ -1,6 +1,6 @@
 {
   "id": "encounter_day_02",
-  "name": "工兵入场",
+  "name": "封路撤离",
   "phase": "day",
   "map_id": "map_day_02",
   "player_units": [
@@ -10,20 +10,20 @@
     { "unit_id": "unit_human_engineer", "pos": [2, 6] }
   ],
   "enemy_units": [
-    { "unit_id": "unit_mutant_basic", "pos": [6, 2] },
-    { "unit_id": "unit_mutant_basic", "pos": [6, 3] },
-    { "unit_id": "unit_mutant_basic", "pos": [6, 5] },
+    { "unit_id": "unit_mutant_basic", "pos": [5, 2] },
+    { "unit_id": "unit_mutant_basic", "pos": [5, 3] },
+    { "unit_id": "unit_mutant_basic", "pos": [5, 5] },
     { "unit_id": "unit_mutant_leaper", "pos": [5, 6] }
   ],
   "neutral_units": [
     { "unit_id": "unit_villager", "pos": [4, 2] },
-    { "unit_id": "unit_villager", "pos": [4, 5] }
+    { "unit_id": "unit_villager", "pos": [3, 5] }
   ],
   "objective": {
     "type": "escort_neutral_to_exit",
     "value": 2,
     "exit_tile": [6, 1]
   },
-  "objective_description": "护送两名平民撤到右上角出口。先用工兵封路，再让盾卫和射手掩护撤离路线。",
-  "failure_hint": "如果平民死光就会失败。路障位在 (3,2) 和 (4,4)，优先切断跃袭体切后排的路线。"
+  "objective_description": "护送两名平民撤到右上角出口。先封住 (3,2) 的上路，再用电网锁住 (4,4) 的中路；撤离启动后，还要立刻补上接应位，才能把出口线稳住。",
+  "failure_hint": "如果平民死光就会失败。上路和中路不先封，感染体会同时压到撤离线；接应位补得太慢，平民会在出口前被截住。"
 }

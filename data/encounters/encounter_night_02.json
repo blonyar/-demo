@@ -1,6 +1,6 @@
 {
   "id": "encounter_night_02",
-  "name": "侧翼渗透",
+  "name": "撕开破口",
   "phase": "night",
   "map_id": "map_night_02",
   "player_units": [
@@ -11,7 +11,8 @@
   ],
   "enemy_units": [
     { "unit_id": "unit_human_guard_npc", "pos": [6, 2] },
-    { "unit_id": "unit_human_guard_npc", "pos": [6, 4] },
+    { "unit_id": "unit_human_guard_npc", "pos": [5, 4] },
+    { "unit_id": "unit_human_guard_npc", "pos": [6, 5] },
     { "unit_id": "unit_human_archer", "pos": [6, 6] }
   ],
   "neutral_units": [
@@ -23,6 +24,6 @@
     "value": 1,
     "core_tile": [5, 6]
   },
-  "objective_description": "让任意变异体突破到核心格 (5,6)。先用污染和侧翼切入撕开守卫阵线。",
-  "failure_hint": "正面硬冲会被守卫和射手压住。优先用跃袭体牵制后排，再让首领或基础感染体冲核心。"
+  "objective_description": "让任意变异体突破到核心格 (5,6)。先用母体把内侧补位线染脏，再让跃袭体咬住后排，随后补上前压，把突破手送进破口。",
+  "failure_hint": "正面硬冲会同时吃到中路守卫和后排火力。你必须先把内侧补位线搅乱，再用侧翼和前压一起打开核心入口。"
 }

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/battle/battle_controller.gd" id="1_battle"]
 [ext_resource type="Script" path="res://scripts/battle/board_controller.gd" id="2_board"]
@@ -10,20 +10,25 @@
 [ext_resource type="Script" path="res://scripts/units/unit_ai.gd" id="8_ai"]
 [ext_resource type="Script" path="res://scripts/battle/input_controller.gd" id="9_input"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ui_battle.tscn" id="10_ui"]
+[ext_resource type="Script" path="res://scripts/battle/battle_camera_controller.gd" id="11_camera"]
 
 [node name="BattleScene" type="Node2D"]
 script = ExtResource("1_battle")
 
-[node name="Board" type="Node2D" parent="."]
+[node name="BattlefieldPivot" type="Node2D" parent="."]
+
+[node name="BattlefieldRoot" type="Node2D" parent="BattlefieldPivot"]
+
+[node name="Board" type="Node2D" parent="BattlefieldPivot/BattlefieldRoot"]
 script = ExtResource("2_board")
 
-[node name="Units" type="Node2D" parent="."]
+[node name="Units" type="Node2D" parent="BattlefieldPivot/BattlefieldRoot"]
 
-[node name="TerrainEffects" type="Node2D" parent="."]
+[node name="TerrainEffects" type="Node2D" parent="BattlefieldPivot/BattlefieldRoot"]
 
-[node name="Overlays" type="Node2D" parent="."]
+[node name="Overlays" type="Node2D" parent="BattlefieldPivot/BattlefieldRoot"]
 
-[node name="Effects" type="Node2D" parent="."]
+[node name="Effects" type="Node2D" parent="BattlefieldPivot/BattlefieldRoot"]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
@@ -51,3 +56,6 @@ script = ExtResource("8_ai")
 
 [node name="InputController" type="Node" parent="."]
 script = ExtResource("9_input")
+
+[node name="BattleCameraController" type="Node" parent="."]
+script = ExtResource("11_camera")

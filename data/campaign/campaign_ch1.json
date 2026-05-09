@@ -1,0 +1,54 @@
+{
+	"id": "campaign_ch1",
+	"name": "Chapter 1",
+	"start_node_id": "ch1_day01",
+	"chapters": [
+		{
+			"id": "chapter_01",
+			"name": "Chapter 1",
+			"node_ids": [
+				"ch1_day01",
+				"ch1_night01",
+				"ch1_day02",
+				"ch1_night02"
+			]
+		}
+	],
+	"nodes": [
+		{
+			"id": "ch1_day01",
+			"encounter_id": "encounter_day_01",
+			"chapter_id": "chapter_01",
+			"next_node_ids": [
+				"ch1_night01"
+			],
+			"unlocked_by_default": true,
+			"sort_order": 10
+		},
+		{
+			"id": "ch1_night01",
+			"encounter_id": "encounter_night_01",
+			"chapter_id": "chapter_01",
+			"next_node_ids": [
+				"ch1_day02"
+			],
+			"sort_order": 20
+		},
+		{
+			"id": "ch1_day02",
+			"encounter_id": "encounter_day_02",
+			"chapter_id": "chapter_01",
+			"next_node_ids": [
+				"ch1_night02"
+			],
+			"sort_order": 30
+		},
+		{
+			"id": "ch1_night02",
+			"encounter_id": "encounter_night_02",
+			"chapter_id": "chapter_01",
+			"next_node_ids": [],
+			"sort_order": 40
+		}
+	]
+}

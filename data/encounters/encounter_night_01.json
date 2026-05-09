@@ -10,18 +10,20 @@
   ],
   "enemy_units": [
     { "unit_id": "unit_human_guard_npc", "pos": [2, 2] },
-    { "unit_id": "unit_human_guard_npc", "pos": [5, 2] }
+    { "unit_id": "unit_human_guard_npc", "pos": [5, 2] },
+    { "unit_id": "unit_human_guard_npc", "pos": [6, 5] }
   ],
   "neutral_units": [
     { "unit_id": "unit_villager", "pos": [4, 2] },
     { "unit_id": "unit_villager", "pos": [6, 3] },
-    { "unit_id": "unit_villager", "pos": [1, 5] }
+    { "unit_id": "unit_villager", "pos": [1, 5] },
+    { "unit_id": "unit_villager", "pos": [5, 5] }
   ],
   "objective": {
     "type": "infect_targets",
     "value": 3,
-    "turn_limit": 6
+    "turn_limit": 5
   },
-  "objective_description": "在 6 回合内让 3 名人类或平民达到重度感染。优先找落单目标做连锁。",
-  "failure_hint": "回合耗尽前感染数不够就会失败。村民和平民守卫都是你的目标。"
+  "objective_description": "在 5 回合内让 3 名人类或平民达到重度感染。别先撞守卫前排，优先追落单村民，再用污染和猎杀标记把感染链滚起来。",
+  "failure_hint": "夜战不是和守卫硬换。先找离队村民，母体铺污染，首领挂猎杀标记，基础感染体补最后一口；如果开局就扑守卫，你会在回合数上吃亏。"
 }

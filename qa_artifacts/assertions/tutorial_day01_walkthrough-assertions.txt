@@ -1,0 +1,14 @@
+Tutorial assertion report
+tutorial_id=tutorial_day01_walkthrough
+passed=9
+total=9
+result=PASS
+- day01_setup_core_guard | PASS | {"expected":[5,6],"shield_cell":[5,6]}
+- day01_setup_support_positions | PASS | {"archer_cell":[3,6],"commander_cell":[4,6]}
+- day01_archer_overwatch_ready | PASS | {"archer_statuses":{"status_overwatch_ready":{"duration":1,"value":1}}}
+- day01_counter_window_found | PASS | {"target_cell":[5,5],"target_hp":5,"target_id":"unit_mutant_basic_day01"}
+- day01_counter_mark_applied | PASS | {"target_hp":5,"target_statuses":{"status_tactical_mark":{"duration":1,"value":1}}}
+- day01_counter_archer_converted_mark | PASS | {"current_hp":2,"initial_hp":5,"target_alive":true}
+- day01_counter_frontline_followup | PASS | {"target_alive":false,"target_hp_after_shield":0}
+- day01_counter_kill_or_soften | PASS | {"final_hp":0,"initial_hp":5,"target_alive":false}
+- day01_final_victory | PASS | {"message":"胜利 - 白天防线守住了","result_locked":true,"turn":5}

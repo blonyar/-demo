@@ -22,6 +22,7 @@
     { "x": 7, "y": 3, "tile_id": "terrain_wall" },
     { "x": 0, "y": 4, "tile_id": "terrain_wall" },
     { "x": 4, "y": 4, "tile_id": "terrain_barricade_slot" },
+    { "x": 5, "y": 4, "tile_id": "terrain_wall" },
     { "x": 7, "y": 4, "tile_id": "terrain_wall" },
     { "x": 0, "y": 5, "tile_id": "terrain_wall" },
     { "x": 7, "y": 5, "tile_id": "terrain_wall" },

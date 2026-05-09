@@ -1,13 +1,114 @@
 {
   "id": "tutorial_day02_escort_lane",
-  "title": "第二关护送防线演示",
-  "description": "展示如何先用工兵封住窄路，再让平民开始沿着安全路线撤离。",
+  "title": "第二关封路护送教学",
+  "description": "按步骤移动工兵和前排，先封上路、再锁中路，最后补上接应位，让平民开始沿着安全路线撤离。",
   "category": "walkthrough",
   "difficulty": "intermediate",
-  "duration_estimate": "1分钟",
-  "key_concepts": ["工兵封路", "电网减速", "平民撤离", "护送节奏"],
+  "mode": "guided",
+  "completion_flag": "tutorial_day02_escort_lane",
+  "duration_estimate": "2分钟",
+  "key_concepts": ["先造安全路线", "工兵双层封路", "补上接应位", "护送启动节奏"],
   "prerequisites": ["tutorial_day01_walkthrough"],
   "encounter_id": "encounter_day_02",
   "script_name": "auto_demo_day02",
-  "step_delay": 1.0
+  "step_delay": 1.0,
+  "steps": [
+    {
+      "action": "select_unit",
+      "unit_id": "unit_human_engineer",
+      "instruction": "先选中工兵。第二关的关键不是先打怪，而是先造出一条安全路线。",
+      "instruction_en": "Select the engineer first. Stage 2 is not about attacking first — it is about building a safe route.",
+      "block_hint": "先选中工兵。",
+      "block_hint_en": "Select the engineer first."
+    },
+    {
+      "action": "move_unit",
+      "unit_id": "unit_human_engineer",
+      "cell": [3, 4],
+      "instruction": "把工兵移动到高亮出来的中前场位置。这里能同时够到上路封口和中路锁点。",
+      "instruction_en": "Move the engineer to the highlighted central forward tile. From here it can reach both the upper seal and the middle lock point.",
+      "block_hint": "先把工兵走到高亮目标格。",
+      "block_hint_en": "Move the engineer onto the highlighted target tile first."
+    },
+    {
+      "action": "select_skill",
+      "unit_id": "unit_human_engineer",
+      "skill_id": "skill_human_barricade",
+      "instruction": "选择【搭建路障】。先把上路封死，别让感染体直接压向撤离线。",
+      "instruction_en": "Select Build Barricade. Seal the upper lane first so the mutants cannot crash straight into the evacuation line.",
+      "block_hint": "先选中【搭建路障】。",
+      "block_hint_en": "Select Build Barricade first."
+    },
+    {
+      "action": "use_skill",
+      "unit_id": "unit_human_engineer",
+      "skill_id": "skill_human_barricade",
+      "cell": [3, 2],
+      "instruction": "把路障放到高亮出来的上路封口。上路先封住，护送才有空间展开。",
+      "instruction_en": "Place the barricade on the highlighted upper choke. The escort only has room to breathe once that lane is sealed.",
+      "block_hint": "把路障放到高亮目标格。",
+      "block_hint_en": "Place the barricade on the highlighted target tile."
+    },
+    {
+      "action": "select_unit",
+      "unit_id": "unit_human_engineer",
+      "instruction": "继续选中工兵。下一步要把中路也变成危险地形。",
+      "instruction_en": "Select the engineer again. Next you will turn the middle lane into a hazard.",
+      "block_hint": "继续选中工兵。",
+      "block_hint_en": "Select the engineer again."
+    },
+    {
+      "action": "select_skill",
+      "unit_id": "unit_human_engineer",
+      "skill_id": "skill_human_electric_trap",
+      "instruction": "选择【电击陷阱】。",
+      "instruction_en": "Select Shock Trap.",
+      "block_hint": "先选中【电击陷阱】。",
+      "block_hint_en": "Select Shock Trap first."
+    },
+    {
+      "action": "use_skill",
+      "unit_id": "unit_human_engineer",
+      "skill_id": "skill_human_electric_trap",
+      "cell": [4, 4],
+      "instruction": "把电网放到高亮出来的中路锁点。这样中路也会变成敌人不愿意踩的坏格。",
+      "instruction_en": "Place the trap on the highlighted middle lock point. This turns the middle lane into bad ground the enemy does not want to cross.",
+      "block_hint": "把电网放到高亮目标格。",
+      "block_hint_en": "Place the trap on the highlighted target tile."
+    },
+    {
+      "action": "select_unit",
+      "unit_id": "unit_human_shield",
+      "instruction": "现在选中盾卫。封线只是第一步，还得把活口位置站住。",
+      "instruction_en": "Now select the shield unit. Sealing lanes is only step one — you still have to occupy the live lane.",
+      "block_hint": "现在选中盾卫。",
+      "block_hint_en": "Select the shield unit now."
+    },
+    {
+      "action": "move_unit",
+      "unit_id": "unit_human_shield",
+      "cell": [4, 5],
+      "instruction": "把盾卫移动到高亮出来的前顶位。这一步是在撤离线前面顶住第一波正面压力。",
+      "instruction_en": "Move the shield unit to the highlighted frontline anchor. This holds the first wave of pressure in front of the evacuation line.",
+      "block_hint": "把盾卫走到高亮目标格。",
+      "block_hint_en": "Move the shield unit onto the highlighted target tile."
+    },
+    {
+      "action": "select_unit",
+      "unit_id": "unit_hero_day_commander",
+      "instruction": "最后选中守备指挥官。还要补上一个接应位，平民才真的能开始撤。",
+      "instruction_en": "Finally select the day commander. You still need a support body so the civilians can actually start evacuating.",
+      "block_hint": "最后选中守备指挥官。",
+      "block_hint_en": "Finally select the day commander."
+    },
+    {
+      "action": "move_unit",
+      "unit_id": "unit_hero_day_commander",
+      "cell": [2, 4],
+      "instruction": "把指挥官移动到高亮出来的接应位。这个站位能把撤离路线真正接起来。",
+      "instruction_en": "Move the commander to the highlighted support tile. This position is what truly connects the evacuation route.",
+      "block_hint": "把指挥官走到高亮目标格。",
+      "block_hint_en": "Move the commander onto the highlighted target tile."
+    }
+  ]
 }

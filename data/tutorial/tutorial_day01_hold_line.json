@@ -1,13 +1,62 @@
 {
   "id": "tutorial_day01_hold_line",
-  "title": "固守号令布防演示",
-  "description": "展示白天第一关里如何先用盾卫卡住核心入口，再由指挥官补上固守号令，让前线进入警戒反打节奏。",
+  "title": "固守号令守口教学",
+  "description": "按步骤让盾卫先站住入口，再由指挥官补上固守号令，学会白天守口最基本的双步起手。",
   "category": "mechanic",
   "difficulty": "beginner",
+  "mode": "guided",
+  "completion_flag": "tutorial_day01_hold_line",
   "duration_estimate": "1分钟",
-  "key_concepts": ["固守号令", "卡位布防", "警戒反打", "核心入口"],
+  "key_concepts": ["固守号令", "入口堵截", "前排续压", "核心入口"],
   "prerequisites": ["tutorial_day01_walkthrough"],
   "encounter_id": "encounter_day_01",
   "script_name": "auto_clear_day01",
-  "step_delay": 1.0
+  "step_delay": 1.0,
+  "steps": [
+    {
+      "action": "select_unit",
+      "unit_id": "unit_human_shield",
+      "instruction": "先选中盾卫。这个教学只练一件事：把入口站稳。",
+      "instruction_en": "Select the shield unit first. This lesson is about one thing only: anchoring the entrance.",
+      "block_hint": "先选中盾卫。",
+      "block_hint_en": "Select the shield unit first."
+    },
+    {
+      "action": "move_unit",
+      "unit_id": "unit_human_shield",
+      "cell": [4, 6],
+      "instruction": "把盾卫走到高亮出来的入口格。这就是你要先守住的第一道口。",
+      "instruction_en": "Move the shield unit to the highlighted entrance tile. This is the first choke you need to hold.",
+      "block_hint": "把盾卫移动到高亮目标格。",
+      "block_hint_en": "Move the shield unit to the highlighted target tile."
+    },
+    {
+      "action": "select_unit",
+      "unit_id": "unit_hero_day_commander",
+      "instruction": "再选中守备指挥官。现在要用支援技能把前排加固。",
+      "instruction_en": "Now select the day commander. Next you will reinforce the frontline with a support skill.",
+      "block_hint": "现在选中守备指挥官。",
+      "block_hint_en": "Select the day commander now."
+    },
+    {
+      "action": "select_skill",
+      "unit_id": "unit_hero_day_commander",
+      "skill_id": "skill_hero_day_hold_line",
+      "instruction": "选择【固守号令】。",
+      "instruction_en": "Select Hold the Line.",
+      "block_hint": "先选中【固守号令】。",
+      "block_hint_en": "Select Hold the Line first."
+    },
+    {
+      "action": "use_skill",
+      "unit_id": "unit_hero_day_commander",
+      "skill_id": "skill_hero_day_hold_line",
+      "cell": [4, 6],
+      "target_unit_id": "unit_human_shield",
+      "instruction": "把【固守号令】放给盾卫，完成这次守口起手。",
+      "instruction_en": "Cast Hold the Line on the shield unit to complete the choke-hold opener.",
+      "block_hint": "把【固守号令】放给高亮提示的盾卫。",
+      "block_hint_en": "Cast Hold the Line on the highlighted shield unit."
+    }
+  ]
 }

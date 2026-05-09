@@ -1,4 +1,4 @@
-extends Node
+extends RefCounted
 class_name ConfigLoader
 
 
@@ -9,6 +9,7 @@ var _cache: Dictionary = {
 	"terrains": {},
 	"maps": {},
 	"encounters": {},
+	"campaign": {},
 	"tutorial": {}
 }
 
@@ -65,6 +66,10 @@ func load_encounter(id: String) -> Dictionary:
 	return _load_cached("encounters", id)
 
 
+func load_campaign(id: String) -> Dictionary:
+	return _load_cached("campaign", id)
+
+
 func load_tutorial(id: String) -> Dictionary:
 	var tutorial_entry: Dictionary = _load_cached("tutorial", id).duplicate(true)
 	if tutorial_entry.is_empty():
@@ -75,14 +80,20 @@ func load_tutorial(id: String) -> Dictionary:
 		tutorial_entry["category"] = "mechanic"
 	if str(tutorial_entry.get("difficulty", "")).is_empty():
 		tutorial_entry["difficulty"] = "beginner"
-	if str(tutorial_entry.get("duration_estimate", "")).is_empty():
-		tutorial_entry["duration_estimate"] = "1-2分钟"
 	if typeof(tutorial_entry.get("key_concepts", [])) != TYPE_ARRAY:
 		tutorial_entry["key_concepts"] = []
 	if typeof(tutorial_entry.get("prerequisites", [])) != TYPE_ARRAY:
 		tutorial_entry["prerequisites"] = []
+	if str(tutorial_entry.get("mode", "")).is_empty():
+		tutorial_entry["mode"] = "demo"
+	if str(tutorial_entry.get("completion_flag", "")).is_empty():
+		tutorial_entry["completion_flag"] = id
+	if str(tutorial_entry.get("guide_id", "")).is_empty():
+		tutorial_entry["guide_id"] = ""
 	if str(tutorial_entry.get("description", "")).is_empty():
 		tutorial_entry["description"] = str(tutorial_entry.get("title", id))
+	if str(tutorial_entry.get("duration_estimate", "")).is_empty():
+		tutorial_entry["duration_estimate"] = Loc.tr_text("ui.tutorial_duration_short", "1-2m")
 	return tutorial_entry
 
 

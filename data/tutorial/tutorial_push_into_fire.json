@@ -4,6 +4,8 @@
   "description": "展示把目标推入火区后，强制位移会立刻触发危险地形结算。",
   "category": "mechanic",
   "difficulty": "beginner",
+  "mode": "demo",
+  "completion_flag": "tutorial_push_into_fire",
   "duration_estimate": "1-2分钟",
   "key_concepts": ["强制位移", "落点预判", "危险地形收益"],
   "prerequisites": ["tutorial_day01_walkthrough"],

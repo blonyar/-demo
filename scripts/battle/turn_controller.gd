@@ -34,4 +34,3 @@ func start_enemy_turn(enemy_faction: String) -> void:
 func advance_turn_counter() -> void:
 	turn_number += 1
 	RuntimeLog.write_log("turn", "advance turn", {"turn": turn_number, "side": current_side})
-	emit_signal("turn_changed", turn_number, current_side)

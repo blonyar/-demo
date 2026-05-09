@@ -1,13 +1,124 @@
 {
   "id": "tutorial_night02_breakthrough_lane",
-  "title": "第二关夜战突破演示",
-  "description": "展示如何先用污染牵制补位，再让跃袭体切后排，为突破手打开核心入口。",
+  "title": "第二关夜战破口教学",
+  "description": "按步骤把首领、母体和跃袭体摆到突破线，先铺污染、再压后排、再补前压，学会夜战开破口的顺序。",
   "category": "walkthrough",
   "difficulty": "intermediate",
-  "duration_estimate": "1分钟",
-  "key_concepts": ["侧翼切入", "污染逼位", "后排压制", "核心突破"],
+  "mode": "guided",
+  "completion_flag": "tutorial_night02_breakthrough_lane",
+  "duration_estimate": "2分钟",
+  "key_concepts": ["先造破口", "污染搅乱补位", "跃袭体牵后排", "前压兑现突破窗口"],
   "prerequisites": ["tutorial_night01_hunt_combo"],
   "encounter_id": "encounter_night_02",
   "script_name": "auto_demo_night02",
-  "step_delay": 1.0
+  "step_delay": 1.0,
+  "steps": [
+    {
+      "action": "select_unit",
+      "unit_id": "unit_hero_night_alpha",
+      "instruction": "先选中特种变异体首领。夜战破口不是硬冲，第一步要先把前压单位摆好。",
+      "instruction_en": "Select the alpha first. A breach is not made by brute force — the first step is placing your forward pressure unit.",
+      "block_hint": "先选中特种变异体首领。",
+      "block_hint_en": "Select the alpha first."
+    },
+    {
+      "action": "move_unit",
+      "unit_id": "unit_hero_night_alpha",
+      "cell": [3, 4],
+      "instruction": "把首领移动到高亮出来的前压起手位。这里是你后面把压力压进中路的起点。",
+      "instruction_en": "Move the alpha to the highlighted pressure setup tile. This is the starting point for your forward push into the middle lane.",
+      "block_hint": "把首领走到高亮目标格。",
+      "block_hint_en": "Move the alpha onto the highlighted target tile."
+    },
+    {
+      "action": "select_unit",
+      "unit_id": "unit_mutant_broodmother",
+      "instruction": "接着选中孵化母体。开破口前，先把对面的补位路线搅乱。",
+      "instruction_en": "Now select the broodmother. Before you open a breach, disrupt the defender rotation lane.",
+      "block_hint": "现在选中孵化母体。",
+      "block_hint_en": "Select the broodmother now."
+    },
+    {
+      "action": "move_unit",
+      "unit_id": "unit_mutant_broodmother",
+      "cell": [2, 5],
+      "instruction": "把母体移动到高亮出来的铺场位。从这里可以安全地把污染铺进内侧通路。",
+      "instruction_en": "Move the broodmother to the highlighted setup tile. From here it can safely place pollution into the inner lane.",
+      "block_hint": "把母体走到高亮目标格。",
+      "block_hint_en": "Move the broodmother onto the highlighted target tile."
+    },
+    {
+      "action": "select_skill",
+      "unit_id": "unit_mutant_broodmother",
+      "skill_id": "skill_mutant_spore_spit",
+      "instruction": "选择【孢子喷吐】。",
+      "instruction_en": "Select Spore Spit.",
+      "block_hint": "先选中【孢子喷吐】。",
+      "block_hint_en": "Select Spore Spit first."
+    },
+    {
+      "action": "use_skill",
+      "unit_id": "unit_mutant_broodmother",
+      "skill_id": "skill_mutant_spore_spit",
+      "cell": [3, 3],
+      "instruction": "把污染铺到高亮出来的内侧通路。这一步的目的是把守卫补位路线搅乱，而不是立刻造成伤害。",
+      "instruction_en": "Place pollution on the highlighted inner lane tile. The goal is to disrupt the defender rotation lane, not to deal damage immediately.",
+      "block_hint": "把污染铺到高亮目标格。",
+      "block_hint_en": "Place pollution on the highlighted target tile."
+    },
+    {
+      "action": "select_unit",
+      "unit_id": "unit_mutant_leaper",
+      "instruction": "现在选中跃袭体。污染铺好后，下一步就是去牵制后排。",
+      "instruction_en": "Now select the leaper. Once pollution is down, the next job is pinning the back line.",
+      "block_hint": "现在选中跃袭体。",
+      "block_hint_en": "Select the leaper now."
+    },
+    {
+      "action": "move_unit",
+      "unit_id": "unit_mutant_leaper",
+      "cell": [4, 6],
+      "instruction": "把跃袭体移动到高亮出来的侧翼压迫位。从这里它就能直接威胁后排射手。",
+      "instruction_en": "Move the leaper to the highlighted flank pressure tile. From here it can threaten the backline archer directly.",
+      "block_hint": "把跃袭体走到高亮目标格。",
+      "block_hint_en": "Move the leaper onto the highlighted target tile."
+    },
+    {
+      "action": "select_skill",
+      "unit_id": "unit_mutant_leaper",
+      "skill_id": "skill_mutant_pounce",
+      "instruction": "选择【扑袭】。",
+      "instruction_en": "Select Pounce.",
+      "block_hint": "先选中【扑袭】。",
+      "block_hint_en": "Select Pounce first."
+    },
+    {
+      "action": "use_skill",
+      "unit_id": "unit_mutant_leaper",
+      "skill_id": "skill_mutant_pounce",
+      "cell": [6, 6],
+      "target_unit_id": "unit_human_archer",
+      "instruction": "用【扑袭】咬住高亮出来的射手。后排一旦被牵住，核心入口就会开始松。",
+      "instruction_en": "Use Pounce on the highlighted archer. Once the back line is pinned, the core entrance starts to loosen.",
+      "block_hint": "用【扑袭】攻击高亮提示的射手。",
+      "block_hint_en": "Use Pounce on the highlighted archer."
+    },
+    {
+      "action": "select_unit",
+      "unit_id": "unit_hero_night_alpha",
+      "instruction": "最后再选回首领。现在该把前压真正补上了。",
+      "instruction_en": "Finally select the alpha again. Now it is time to commit the forward pressure.",
+      "block_hint": "最后再选回首领。",
+      "block_hint_en": "Select the alpha again."
+    },
+    {
+      "action": "move_unit",
+      "unit_id": "unit_hero_night_alpha",
+      "cell": [4, 5],
+      "instruction": "把首领推进到高亮出来的前压终点。到这里，破口就已经被你真正撕开了。",
+      "instruction_en": "Push the alpha to the highlighted forward-pressure tile. At this point you have actually opened the breach.",
+      "block_hint": "把首领推进到高亮目标格。",
+      "block_hint_en": "Move the alpha onto the highlighted target tile."
+    }
+  ]
 }

@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 
 DebugLogger="*res://scripts/debug_logger.gd"
 RuntimeLog="*res://scripts/debug_logger.gd"
+ProfileService="*res://scripts/meta/profile_service.gd"
 Loc="*res://scripts/localization.gd"
 
 [display]

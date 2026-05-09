@@ -1,9 +1,9 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://7jd86q8gugd0"]
 
-[ext_resource type="Script" path="res://scripts/ui/battle_ui.gd" id="1_ui"]
+[ext_resource type="Script" uid="uid://cxfdpmjuddfqc" path="res://scripts/ui/battle_ui.gd" id="1_ui"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_battle_panel"]
-bg_color = Color(0.06, 0.10, 0.15, 0.86)
+bg_color = Color(0.06, 0.1, 0.15, 0.86)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -15,6 +15,20 @@ corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 shadow_color = Color(0, 0, 0, 0.24)
 shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_battle_card"]
+bg_color = Color(0.07, 0.11, 0.17, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.32, 0.48, 0.7)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.16)
+shadow_size = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_battle_panel_wide"]
 bg_color = Color(0.05, 0.09, 0.14, 0.88)
@@ -36,7 +50,7 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.44, 0.60, 0.78, 0.78)
+border_color = Color(0.44, 0.6, 0.78, 0.78)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
@@ -44,7 +58,7 @@ corner_radius_bottom_left = 16
 shadow_color = Color(0, 0, 0, 0.34)
 shadow_size = 18
 
-[node name="BattleUI" type="Control"]
+[node name="BattleUI" type="Control" unique_id=117479348]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -54,63 +68,98 @@ grow_vertical = 2
 mouse_filter = 1
 script = ExtResource("1_ui")
 
-[node name="TopBar" type="Panel" parent="."]
+[node name="TopBar" type="Panel" parent="." unique_id=1439599832]
 layout_mode = 1
 offset_left = 16.0
 offset_top = 12.0
-offset_right = 296.0
-offset_bottom = 76.0
+offset_right = 524.0
+offset_bottom = 168.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_battle_panel")
 
-[node name="HeaderMargin" type="MarginContainer" parent="TopBar"]
+[node name="TopAccent" type="ColorRect" parent="TopBar" unique_id=1277941304]
+layout_mode = 1
+offset_left = 18.0
+offset_top = 14.0
+offset_right = 154.0
+offset_bottom = 20.0
+color = Color(0.94, 0.76, 0.34, 0.92)
+
+[node name="HeaderMargin" type="MarginContainer" parent="TopBar" unique_id=519770289]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 10.0
-offset_right = -12.0
-offset_bottom = -10.0
+offset_left = 18.0
+offset_top = 24.0
+offset_right = -18.0
+offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="HeaderVBox" type="VBoxContainer" parent="TopBar/HeaderMargin"]
+[node name="HeaderVBox" type="VBoxContainer" parent="TopBar/HeaderMargin" unique_id=361601969]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 10
 
-[node name="PhaseLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox"]
-visible = false
+[node name="PhaseRow" type="HBoxContainer" parent="TopBar/HeaderMargin/HeaderVBox" unique_id=2137377708]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.90, 0.95, 1, 1)
+theme_override_constants/separation = 12
+
+[node name="PhaseLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox/PhaseRow" unique_id=67644011]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.92, 0.74, 1)
+theme_override_font_sizes/font_size = 15
 text = "白天：守卫"
 
-[node name="TurnLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox"]
+[node name="TurnLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox/PhaseRow" unique_id=1113775697]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
-autowrap_mode = 0
+theme_override_font_sizes/font_size = 18
 text = "第 1 回合 - 人类"
-
-[node name="ObjectiveLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.76, 0.90, 0.96, 1)
 autowrap_mode = 2
-text = "目标"
 
-[node name="InspectPanel" type="Panel" parent="."]
+[node name="ObjectiveTitleLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox" unique_id=566094407]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.56, 1)
+theme_override_font_sizes/font_size = 13
+text = "战术目标"
+
+[node name="ObjectiveLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox" unique_id=873964274]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "目标"
+autowrap_mode = 2
+
+[node name="ObjectiveDetailLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox" unique_id=773768425]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.9, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "持续说明"
+autowrap_mode = 2
+
+[node name="FailureHintLabel" type="Label" parent="TopBar/HeaderMargin/HeaderVBox" unique_id=2022164412]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+text = "失败提醒"
+autowrap_mode = 2
+
+[node name="InspectPanel" type="Panel" parent="." unique_id=2032898891]
 layout_mode = 1
-anchors_preset = 1
+anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -320.0
+anchor_bottom = 1.0
+offset_left = -376.0
 offset_top = 12.0
 offset_right = -16.0
-offset_bottom = 372.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_battle_panel")
 
-[node name="UnitInfoPanel" type="VBoxContainer" parent="InspectPanel"]
+[node name="InspectMargin" type="MarginContainer" parent="InspectPanel" unique_id=568688553]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -121,125 +170,268 @@ offset_right = -12.0
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="InspectScroll" type="ScrollContainer" parent="InspectPanel/InspectMargin" unique_id=266599803]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="UnitInfoPanel" type="VBoxContainer" parent="InspectPanel/InspectMargin/InspectScroll" unique_id=63148981]
+custom_minimum_size = Vector2(332, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="HeaderCard" type="Panel" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel" unique_id=255109111]
+custom_minimum_size = Vector2(0, 108)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_battle_card")
+
+[node name="HeaderMargin" type="MarginContainer" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/HeaderCard" unique_id=424029424]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HeaderVBox" type="VBoxContainer" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/HeaderCard/HeaderMargin" unique_id=639277634]
+layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="InspectTitleLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+[node name="InspectTitleLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/HeaderCard/HeaderMargin/HeaderVBox" unique_id=1249569942]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.91, 0.96, 1, 1)
+theme_override_colors/font_color = Color(0.7, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 13
 text = "当前查看"
 
-[node name="UnitNameLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+[node name="UnitNameLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/HeaderCard/HeaderMargin/HeaderVBox" unique_id=264967776]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
-text = ""
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 2
 
-[node name="HpLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+[node name="HpLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/HeaderCard/HeaderMargin/HeaderVBox" unique_id=1517457678]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.94, 1, 1)
-text = ""
-
-[node name="StatusLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.88, 0.98, 1)
 autowrap_mode = 2
-text = ""
 
-[node name="TacticalLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+[node name="StateCard" type="Panel" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel" unique_id=2042400578]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_battle_card")
+
+[node name="StateMargin" type="MarginContainer" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/StateCard" unique_id=1937186310]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StateVBox" type="VBoxContainer" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/StateCard/StateMargin" unique_id=24086193]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StateSectionLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/StateCard/StateMargin/StateVBox" unique_id=1579922193]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "单位状态"
+
+[node name="TacticalLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/StateCard/StateMargin/StateVBox" unique_id=1351550734]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
 autowrap_mode = 2
-text = ""
 
-[node name="IntentLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+[node name="StatusLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/StateCard/StateMargin/StateVBox" unique_id=34716141]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.88, 0.98, 1)
+autowrap_mode = 2
+
+[node name="TerrainCard" type="Panel" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel" unique_id=191339713]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_battle_card")
+
+[node name="TerrainMargin" type="MarginContainer" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/TerrainCard" unique_id=671115177]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TerrainVBox" type="VBoxContainer" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/TerrainCard/TerrainMargin" unique_id=486303155]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TerrainSectionLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/TerrainCard/TerrainMargin/TerrainVBox" unique_id=317200784]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "地形说明"
+
+[node name="TerrainLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/TerrainCard/TerrainMargin/TerrainVBox" unique_id=295669298]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 2
+
+[node name="TerrainDetailLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/TerrainCard/TerrainMargin/TerrainVBox" unique_id=315024642]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.88, 0.98, 1)
+theme_override_font_sizes/font_size = 11
+autowrap_mode = 2
+
+[node name="ThreatCard" type="Panel" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel" unique_id=1143999943]
+custom_minimum_size = Vector2(0, 108)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_battle_card")
+
+[node name="ThreatMargin" type="MarginContainer" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/ThreatCard" unique_id=1890450029]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ThreatVBox" type="VBoxContainer" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/ThreatCard/ThreatMargin" unique_id=2141981591]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ThreatSectionLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/ThreatCard/ThreatMargin/ThreatVBox" unique_id=1711548746]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "威胁判断"
+
+[node name="IntentLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/ThreatCard/ThreatMargin/ThreatVBox" unique_id=1953599840]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84, 0.66, 1)
 autowrap_mode = 2
-text = ""
 
-[node name="SkillSectionLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+[node name="ThreatLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/ThreatCard/ThreatMargin/ThreatVBox" unique_id=113554689]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.9, 1, 1)
+autowrap_mode = 2
+
+[node name="SkillCard" type="Panel" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel" unique_id=169620581]
+custom_minimum_size = Vector2(0, 180)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_battle_card")
+
+[node name="SkillMargin" type="MarginContainer" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard" unique_id=1834983485]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SkillVBox" type="VBoxContainer" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard/SkillMargin" unique_id=1241677733]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SkillSectionLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard/SkillMargin/SkillVBox" unique_id=1199735137]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.92, 1, 1)
 theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.70, 0.92, 1, 1)
 text = "技能"
 
-[node name="SkillButtons" type="VBoxContainer" parent="InspectPanel/UnitInfoPanel"]
+[node name="SelectedSkillLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard/SkillMargin/SkillVBox" unique_id=1419805076]
+visible = false
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_colors/font_color = Color(0.97, 0.94, 0.86, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
 
-[node name="SkillButton1" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
-custom_minimum_size = Vector2(0, 36)
+[node name="SkillButtons" type="VBoxContainer" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard/SkillMargin/SkillVBox" unique_id=1376493084]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SkillButton1" type="Button" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard/SkillMargin/SkillVBox/SkillButtons" unique_id=382101584]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 15
 text = "技能 1"
 
-[node name="SkillButton2" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
-custom_minimum_size = Vector2(0, 36)
+[node name="SkillButton2" type="Button" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard/SkillMargin/SkillVBox/SkillButtons" unique_id=451297704]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 15
 text = "技能 2"
 
-[node name="SkillButton3" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
+[node name="SkillButton3" type="Button" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard/SkillMargin/SkillVBox/SkillButtons" unique_id=110880820]
 visible = false
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 15
-text = ""
 
-[node name="SkillButton4" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
+[node name="SkillButton4" type="Button" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard/SkillMargin/SkillVBox/SkillButtons" unique_id=778621864]
 visible = false
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 15
-text = ""
 
-[node name="SkillButton5" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
+[node name="SkillButton5" type="Button" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard/SkillMargin/SkillVBox/SkillButtons" unique_id=1593210249]
 visible = false
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 15
-text = ""
 
-[node name="SkillButton6" type="Button" parent="InspectPanel/UnitInfoPanel/SkillButtons"]
+[node name="SkillButton6" type="Button" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard/SkillMargin/SkillVBox/SkillButtons" unique_id=1930741487]
 visible = false
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 15
-text = ""
 
-[node name="SelectedSkillLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
+[node name="SkillListLabel" type="Label" parent="InspectPanel/InspectMargin/InspectScroll/UnitInfoPanel/SkillCard/SkillMargin/SkillVBox" unique_id=1758170641]
 layout_mode = 2
-visible = false
-theme_override_colors/font_color = Color(0.97, 0.94, 0.86, 1)
-autowrap_mode = 2
-text = ""
-
-[node name="SkillListLabel" type="Label" parent="InspectPanel/UnitInfoPanel"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.72, 0.84, 0.94, 1)
+theme_override_font_sizes/font_size = 11
 autowrap_mode = 2
-text = ""
 
-[node name="InfoPanel" type="Panel" parent="."]
+[node name="InfoPanel" type="Panel" parent="." unique_id=746765890]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 328.0
-offset_top = 12.0
-offset_right = -344.0
-offset_bottom = 58.0
+offset_left = 540.0
+offset_top = 16.0
+offset_right = -392.0
+offset_bottom = 128.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_battle_panel_wide")
 
-[node name="InfoMargin" type="MarginContainer" parent="InfoPanel"]
+[node name="InfoMargin" type="MarginContainer" parent="InfoPanel" unique_id=1142391217]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -251,81 +443,284 @@ offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="InfoVBox" type="VBoxContainer" parent="InfoPanel/InfoMargin"]
+[node name="InfoRow" type="HBoxContainer" parent="InfoPanel/InfoMargin" unique_id=1579435334]
 layout_mode = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 14
 
-[node name="MessageLabel" type="Label" parent="InfoPanel/InfoMargin/InfoVBox"]
+[node name="ContextCard" type="Panel" parent="InfoPanel/InfoMargin/InfoRow" unique_id=1259386022]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_battle_card")
+
+[node name="ContextMargin" type="MarginContainer" parent="InfoPanel/InfoMargin/InfoRow/ContextCard" unique_id=494126855]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ContextVBox" type="VBoxContainer" parent="InfoPanel/InfoMargin/InfoRow/ContextCard/ContextMargin" unique_id=382979008]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ContextSectionLabel" type="Label" parent="InfoPanel/InfoMargin/InfoRow/ContextCard/ContextMargin/ContextVBox" unique_id=1397426970]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.56, 1)
+theme_override_font_sizes/font_size = 12
+text = "战场播报"
+
+[node name="MessageLabel" type="Label" parent="InfoPanel/InfoMargin/InfoRow/ContextCard/ContextMargin/ContextVBox" unique_id=572161121]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 13
 autowrap_mode = 2
-text = ""
 
-[node name="HelpLabel" type="Label" parent="InfoPanel/InfoMargin/InfoVBox"]
+[node name="GuidanceSectionLabel" type="Label" parent="InfoPanel/InfoMargin/InfoRow/ContextCard/ContextMargin/ContextVBox" unique_id=1497422704]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "引导提示"
+
+[node name="HelpLabel" type="Label" parent="InfoPanel/InfoMargin/InfoRow/ContextCard/ContextMargin/ContextVBox" unique_id=306389691]
 visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.90, 0.96, 1)
+theme_override_colors/font_color = Color(0.72, 0.9, 0.96, 1)
+theme_override_font_sizes/font_size = 11
 autowrap_mode = 2
-text = ""
 
-[node name="ActionPanel" type="Panel" parent="."]
+[node name="LegendCard" type="Panel" parent="InfoPanel/InfoMargin/InfoRow" unique_id=438526929]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_battle_card")
+
+[node name="LegendMargin" type="MarginContainer" parent="InfoPanel/InfoMargin/InfoRow/LegendCard" unique_id=1641100669]
 layout_mode = 1
-anchors_preset = 9
-anchor_left = 1.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LegendVBox" type="VBoxContainer" parent="InfoPanel/InfoMargin/InfoRow/LegendCard/LegendMargin" unique_id=1716959226]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LegendTitleLabel" type="Label" parent="InfoPanel/InfoMargin/InfoRow/LegendCard/LegendMargin/LegendVBox" unique_id=1473710565]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.56, 1)
+theme_override_font_sizes/font_size = 12
+text = "棋盘提示"
+
+[node name="LegendLabel" type="Label" parent="InfoPanel/InfoMargin/InfoRow/LegendCard/LegendMargin/LegendVBox" unique_id=1475070515]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+
+[node name="RailLabel" type="Label" parent="InfoPanel/InfoMargin/InfoRow/LegendCard/LegendMargin/LegendVBox" unique_id=2106171952]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.84, 0.94, 1)
+theme_override_font_sizes/font_size = 11
+autowrap_mode = 2
+
+[node name="ActionPanel" type="Panel" parent="." unique_id=1417429133]
+layout_mode = 1
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -272.0
-offset_top = -128.0
-offset_right = -16.0
+offset_left = 16.0
+offset_top = -220.0
+offset_right = -392.0
 offset_bottom = -16.0
-grow_horizontal = 0
+grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_battle_panel")
 
-[node name="ActionMargin" type="MarginContainer" parent="ActionPanel"]
+[node name="ActionAccent" type="ColorRect" parent="ActionPanel" unique_id=1675979307]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 14.0
+offset_right = -18.0
+offset_bottom = 20.0
+grow_horizontal = 2
+color = Color(0.3, 0.54, 0.88, 0.28)
+
+[node name="ActionMargin" type="MarginContainer" parent="ActionPanel" unique_id=623922043]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = -12.0
+offset_left = 18.0
+offset_top = 24.0
+offset_right = -18.0
+offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Buttons" type="VBoxContainer" parent="ActionPanel/ActionMargin"]
+[node name="ActionRow" type="HBoxContainer" parent="ActionPanel/ActionMargin" unique_id=1081556418]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="CommandCard" type="Panel" parent="ActionPanel/ActionMargin/ActionRow" unique_id=1794784257]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_battle_card")
+
+[node name="CommandMargin" type="MarginContainer" parent="ActionPanel/ActionMargin/ActionRow/CommandCard" unique_id=1624681006]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CommandVBox" type="VBoxContainer" parent="ActionPanel/ActionMargin/ActionRow/CommandCard/CommandMargin" unique_id=43239372]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="HistoryRow" type="HBoxContainer" parent="ActionPanel/ActionMargin/Buttons"]
+[node name="ActionSectionLabel" type="Label" parent="ActionPanel/ActionMargin/ActionRow/CommandCard/CommandMargin/CommandVBox" unique_id=1218483128]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.56, 1)
+theme_override_font_sizes/font_size = 13
+text = "当前操作"
+
+[node name="ActionUnitLabel" type="Label" parent="ActionPanel/ActionMargin/ActionRow/CommandCard/CommandMargin/CommandVBox" unique_id=1880296134]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "等待选择可行动单位"
+autowrap_mode = 2
+
+[node name="ActionStateLabel" type="Label" parent="ActionPanel/ActionMargin/ActionRow/CommandCard/CommandMargin/CommandVBox" unique_id=1991626558]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 2
+
+[node name="ActionHintLabel" type="Label" parent="ActionPanel/ActionMargin/ActionRow/CommandCard/CommandMargin/CommandVBox" unique_id=291075981]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.88, 0.96, 1)
+autowrap_mode = 2
+
+[node name="ControlsCard" type="Panel" parent="ActionPanel/ActionMargin/ActionRow" unique_id=421984018]
+custom_minimum_size = Vector2(282, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_battle_card")
+
+[node name="ControlsMargin" type="MarginContainer" parent="ActionPanel/ActionMargin/ActionRow/ControlsCard" unique_id=403242026]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Buttons" type="VBoxContainer" parent="ActionPanel/ActionMargin/ActionRow/ControlsCard/ControlsMargin" unique_id=1658616655]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ControlsSectionLabel" type="Label" parent="ActionPanel/ActionMargin/ActionRow/ControlsCard/ControlsMargin/Buttons" unique_id=1380836597]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "回合操作"
+
+[node name="HistoryRow" type="HBoxContainer" parent="ActionPanel/ActionMargin/ActionRow/ControlsCard/ControlsMargin/Buttons" unique_id=1164476365]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="UndoButton" type="Button" parent="ActionPanel/ActionMargin/Buttons/HistoryRow"]
-custom_minimum_size = Vector2(0, 34)
+[node name="UndoButton" type="Button" parent="ActionPanel/ActionMargin/ActionRow/ControlsCard/ControlsMargin/Buttons/HistoryRow" unique_id=2070793560]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 15
 text = "撤回"
 
-[node name="RedoButton" type="Button" parent="ActionPanel/ActionMargin/Buttons/HistoryRow"]
-custom_minimum_size = Vector2(0, 34)
+[node name="RedoButton" type="Button" parent="ActionPanel/ActionMargin/ActionRow/ControlsCard/ControlsMargin/Buttons/HistoryRow" unique_id=631898985]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 15
 text = "恢复"
 
-[node name="EndTurnButton" type="Button" parent="ActionPanel/ActionMargin/Buttons"]
-custom_minimum_size = Vector2(0, 44)
+[node name="EndTurnButton" type="Button" parent="ActionPanel/ActionMargin/ActionRow/ControlsCard/ControlsMargin/Buttons" unique_id=1815262869]
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 18
 text = "结束回合"
 
-[node name="PauseMenu" type="Panel" parent="."]
+[node name="TurnBanner" type="Panel" parent="." unique_id=1751028611]
+visible = false
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -92.0
+offset_right = 220.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal_panel")
+
+[node name="BannerMargin" type="MarginContainer" parent="TurnBanner" unique_id=1226601431]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 14.0
+offset_right = -18.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BannerVBox" type="VBoxContainer" parent="TurnBanner/BannerMargin" unique_id=1872129958]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TurnBannerTitleLabel" type="Label" parent="TurnBanner/BannerMargin/BannerVBox" unique_id=522445375]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.82, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+text = "人类行动"
+
+[node name="TurnBannerSubtitleLabel" type="Label" parent="TurnBanner/BannerMargin/BannerVBox" unique_id=1469569546]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 2
+text = "第 1 回合｜战术目标"
+
+[node name="PauseMenu" type="Panel" parent="." unique_id=594566984]
 visible = false
 layout_mode = 1
 anchors_preset = 8
@@ -341,7 +736,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal_panel")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PauseMenu"]
+[node name="VBoxContainer" type="VBoxContainer" parent="PauseMenu" unique_id=1647028465]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -354,25 +749,25 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 
-[node name="PauseTitleLabel" type="Label" parent="PauseMenu/VBoxContainer"]
+[node name="PauseTitleLabel" type="Label" parent="PauseMenu/VBoxContainer" unique_id=903902016]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "战斗菜单"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="PauseMenu/VBoxContainer"]
+[node name="ResumeButton" type="Button" parent="PauseMenu/VBoxContainer" unique_id=1770219253]
 layout_mode = 2
 text = "继续战斗"
 
-[node name="PauseRestartButton" type="Button" parent="PauseMenu/VBoxContainer"]
+[node name="PauseRestartButton" type="Button" parent="PauseMenu/VBoxContainer" unique_id=1376147666]
 layout_mode = 2
 text = "重开关卡"
 
-[node name="PauseBackButton" type="Button" parent="PauseMenu/VBoxContainer"]
+[node name="PauseBackButton" type="Button" parent="PauseMenu/VBoxContainer" unique_id=1449892514]
 layout_mode = 2
 text = "返回主菜单"
 
-[node name="ResultOverlay" type="ColorRect" parent="."]
+[node name="ResultOverlay" type="ColorRect" parent="." unique_id=136908207]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -382,7 +777,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.55)
 
-[node name="ResultPanel" type="Panel" parent="ResultOverlay"]
+[node name="ResultPanel" type="Panel" parent="ResultOverlay" unique_id=2010044668]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -397,7 +792,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal_panel")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ResultOverlay/ResultPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="ResultOverlay/ResultPanel" unique_id=908763344]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -410,40 +805,40 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 
-[node name="ResultTitleLabel" type="Label" parent="ResultOverlay/ResultPanel/VBoxContainer"]
+[node name="ResultTitleLabel" type="Label" parent="ResultOverlay/ResultPanel/VBoxContainer" unique_id=1408429090]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
-horizontal_alignment = 1
 text = "战斗结果"
+horizontal_alignment = 1
 
-[node name="ResultMessageLabel" type="Label" parent="ResultOverlay/ResultPanel/VBoxContainer"]
+[node name="ResultMessageLabel" type="Label" parent="ResultOverlay/ResultPanel/VBoxContainer" unique_id=452682476]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.93, 0.96, 1, 1)
-horizontal_alignment = 1
 text = "结果说明"
-
-[node name="ResultScoreLabel" type="Label" parent="ResultOverlay/ResultPanel/VBoxContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.90, 0.62, 1)
 horizontal_alignment = 1
-text = "评分"
 
-[node name="ResultButtons" type="HBoxContainer" parent="ResultOverlay/ResultPanel/VBoxContainer"]
+[node name="ResultScoreLabel" type="Label" parent="ResultOverlay/ResultPanel/VBoxContainer" unique_id=1402072223]
 layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 10
+theme_override_colors/font_color = Color(0.98, 0.9, 0.62, 1)
+text = "评分"
+horizontal_alignment = 1
 
-[node name="ResultRetryButton" type="Button" parent="ResultOverlay/ResultPanel/VBoxContainer/ResultButtons"]
+[node name="ResultButtons" type="HBoxContainer" parent="ResultOverlay/ResultPanel/VBoxContainer" unique_id=1060576956]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ResultRetryButton" type="Button" parent="ResultOverlay/ResultPanel/VBoxContainer/ResultButtons" unique_id=90725587]
 custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
 text = "重开"
 
-[node name="ResultNextButton" type="Button" parent="ResultOverlay/ResultPanel/VBoxContainer/ResultButtons"]
+[node name="ResultNextButton" type="Button" parent="ResultOverlay/ResultPanel/VBoxContainer/ResultButtons" unique_id=182267749]
 custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
 text = "下一关"
 
-[node name="ResultMenuButton" type="Button" parent="ResultOverlay/ResultPanel/VBoxContainer/ResultButtons"]
+[node name="ResultMenuButton" type="Button" parent="ResultOverlay/ResultPanel/VBoxContainer/ResultButtons" unique_id=935714507]
 custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
 text = "返回菜单"

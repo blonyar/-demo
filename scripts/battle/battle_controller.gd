@@ -3,12 +3,17 @@ class_name BattleController
 
 
 signal battle_exited
+signal battle_finished(victory: bool, encounter_id: String)
 
-@onready var board_controller: BoardController = $Board
-@onready var units_root: Node2D = $Units
-@onready var terrain_effects_root: Node2D = $TerrainEffects
-@onready var overlays_root: Node2D = $Overlays
-@onready var effects_root: Node2D = $Effects
+const CAMPAIGN_ID: String = "campaign_ch1"
+
+@onready var battlefield_pivot: Node2D = $BattlefieldPivot
+@onready var battlefield_root: Node2D = $BattlefieldPivot/BattlefieldRoot
+@onready var board_controller: BoardController = $BattlefieldPivot/BattlefieldRoot/Board
+@onready var units_root: Node2D = $BattlefieldPivot/BattlefieldRoot/Units
+@onready var terrain_effects_root: Node2D = $BattlefieldPivot/BattlefieldRoot/TerrainEffects
+@onready var overlays_root: Node2D = $BattlefieldPivot/BattlefieldRoot/Overlays
+@onready var effects_root: Node2D = $BattlefieldPivot/BattlefieldRoot/Effects
 @onready var canvas_layer: CanvasLayer = $CanvasLayer
 @onready var battle_ui: BattleUI = $CanvasLayer/BattleUI
 @onready var turn_controller: TurnController = $TurnController
@@ -18,6 +23,7 @@ signal battle_exited
 @onready var action_resolver: ActionResolver = $ActionResolver
 @onready var unit_ai: UnitAI = $UnitAI
 @onready var input_controller: InputController = $InputController
+@onready var battle_camera_controller: BattleCameraController = $BattleCameraController
 
 var config_loader: ConfigLoader
 var units: Array[BattleUnit] = []
@@ -28,12 +34,17 @@ var battle_started: bool = false
 var undo_history: Array[Dictionary] = []
 var redo_history: Array[Dictionary] = []
 var enemy_intents: Dictionary = {}
+var _campaign_data: Dictionary = {}
+var _progression_tracking_enabled: bool = true
+var _campaign_service: CampaignService = CampaignService.new()
+var _active_movement_tweens: int = 0
 
 
 func _ready() -> void:
 	config_loader = ConfigLoader.new()
-	add_child(config_loader)
+	_campaign_data = _campaign_service.load_campaign(CAMPAIGN_ID)
 	board_controller.terrain_manager = terrain_manager
+	board_controller.battle_controller = self
 	turn_controller.turn_changed.connect(_on_turn_changed)
 	battle_ui.end_turn_requested.connect(_on_end_turn_requested)
 	battle_ui.undo_requested.connect(_on_undo_requested)
@@ -47,6 +58,7 @@ func _ready() -> void:
 	input_controller.action_resolver = action_resolver
 	input_controller.battle_ui = battle_ui
 	unit_ai.board_controller = board_controller
+	battle_camera_controller.setup(battlefield_pivot, battle_ui)
 	battle_ui.visible = false
 	get_viewport().size_changed.connect(_layout_battlefield)
 	_layout_battlefield()
@@ -110,7 +122,7 @@ func start_battle(encounter_id: String) -> bool:
 	turn_controller.set_phase(phase)
 	_refresh_objective_progress()
 	battle_ui.set_phase(phase)
-	battle_ui.set_objective_text(_build_objective_text())
+	battle_ui.set_objective_context(_build_objective_text(), str(current_encounter.get("objective_description", "")), str(current_encounter.get("failure_hint", "")))
 	battle_ui.clear_messages()
 	battle_ui.set_undo_enabled(false)
 	battle_ui.set_redo_enabled(false)
@@ -119,6 +131,7 @@ func start_battle(encounter_id: String) -> bool:
 	battle_ui.set_message("战斗开始")
 	battle_ui.set_help_text(start_battle_message, true)
 	battle_ui.visible = true
+	input_controller.update_hover(board_controller.world_to_grid(get_global_mouse_position()))
 	reset_player_units_turn_state()
 	battle_started = true
 	RuntimeLog.write_log("battle", "battle ready", {"encounter_id": encounter_id, "player_units": get_units_by_faction(get_current_player_faction()).size(), "enemy_units": get_units_by_faction(get_current_enemy_faction()).size()})
@@ -128,20 +141,32 @@ func start_battle(encounter_id: String) -> bool:
 	return true
 
 
+func set_progression_tracking_enabled(enabled: bool) -> void:
+	_progression_tracking_enabled = enabled
+
+
+func is_progression_tracking_enabled() -> bool:
+	return _progression_tracking_enabled
+
+
 func _layout_battlefield() -> void:
 	var viewport_size: Vector2 = get_viewport_rect().size
 	var board_size: Vector2 = board_controller.get_board_pixel_size()
-	var board_origin: Vector2 = Vector2(
-		floor((viewport_size.x - board_size.x) * 0.5),
-		floor((viewport_size.y - board_size.y) * 0.5 - 24.0)
-	)
-	board_origin.x = max(board_origin.x, 32.0)
-	board_origin.y = max(board_origin.y, 96.0)
-	board_controller.position = board_origin
-	units_root.position = board_origin
-	terrain_effects_root.position = board_origin
-	overlays_root.position = board_origin
-	effects_root.position = board_origin
+	battlefield_root.position = -board_size * 0.5
+	battle_camera_controller.configure_view(viewport_size, board_size)
+
+
+func register_movement_tween(tween: Tween) -> void:
+	if tween == null:
+		return
+	_active_movement_tweens += 1
+	tween.finished.connect(func() -> void:
+		_active_movement_tweens = max(0, _active_movement_tweens - 1)
+	, CONNECT_ONE_SHOT)
+
+
+func is_movement_locked() -> bool:
+	return _active_movement_tweens > 0
 
 
 func push_undo_snapshot(reason: String) -> void:
@@ -341,6 +366,14 @@ func is_unit_in_attack_range(attacker: BattleUnit, target: BattleUnit) -> bool:
 	return distance >= min_range and distance <= max_range
 
 
+func get_overwatch_range() -> int:
+	if config_loader != null:
+		var overwatch_skill: Dictionary = config_loader.load_skill("skill_human_overwatch")
+		if not overwatch_skill.is_empty():
+			return max(1, int(overwatch_skill.get("range", 4)))
+	return 4
+
+
 func get_units_by_faction(faction: String) -> Array[BattleUnit]:
 	var result: Array[BattleUnit] = []
 	for unit in units:
@@ -365,9 +398,11 @@ func reset_player_units_turn_state() -> void:
 func refresh_ui_state(selected_unit: BattleUnit = null) -> void:
 	_refresh_objective_progress()
 	var objective_text: String = _build_objective_text()
-	battle_ui.set_turn_text(turn_controller.turn_number, turn_controller.current_side, objective_text)
-	battle_ui.set_objective_text(objective_text)
+	battle_ui.set_turn_text(turn_controller.turn_number, turn_controller.current_side, objective_text, turn_controller.current_side == get_current_player_faction())
+	battle_ui.set_objective_context(objective_text, str(current_encounter.get("objective_description", "")), str(current_encounter.get("failure_hint", "")))
 	battle_ui.refresh_unit_panel(selected_unit, self)
+	if input_controller != null:
+		input_controller._refresh_hover_preview()
 
 
 func try_end_player_turn_if_needed() -> void:
@@ -376,7 +411,7 @@ func try_end_player_turn_if_needed() -> void:
 	for unit in get_units_by_faction(get_current_player_faction()):
 		if unit.can_take_turn_action():
 			return
-	start_enemy_phase()
+	await start_enemy_phase()
 
 
 func start_enemy_phase() -> void:
@@ -384,7 +419,7 @@ func start_enemy_phase() -> void:
 	clear_undo_history()
 	RuntimeLog.write_log("battle", "start enemy phase", {"faction": enemy_faction})
 	turn_controller.start_enemy_turn(enemy_faction)
-	run_enemy_turn(enemy_faction)
+	await run_enemy_turn(enemy_faction)
 
 
 func run_enemy_turn(enemy_faction: String) -> void:
@@ -393,14 +428,14 @@ func run_enemy_turn(enemy_faction: String) -> void:
 			continue
 		var action: Dictionary = unit_ai.choose_action(unit, self)
 		RuntimeLog.write_log("ai", "chosen action", {"unit": unit.get_id(), "type": str(action.get("type", "wait")), "target_cell": action.get("target_cell", null), "skill_id": str(action.get("skill_id", ""))})
-		_execute_ai_action(unit, action)
+		await _execute_ai_action(unit, action)
 		if _is_battle_over():
 			return
 
 	terrain_manager.tick_terrains()
 	_tick_all_statuses()
 	_cleanup_dead_units()
-	_run_neutral_phase_if_needed()
+	await _run_neutral_phase_if_needed()
 	_refresh_objective_progress()
 	if _is_battle_over():
 		return
@@ -417,7 +452,11 @@ func _execute_ai_action(unit: BattleUnit, action: Dictionary) -> void:
 		"move":
 			var target_cell: Vector2i = action.get("target_cell", unit.grid_pos) as Vector2i
 			if get_unit_at_cell(target_cell) == null or get_unit_at_cell(target_cell) == unit:
-				action_resolver.move_unit(unit, target_cell, {"movement_type": "move", "forced": false, "skip_after_action": true})
+				var move_result: Dictionary = action_resolver.move_unit(unit, target_cell, {"movement_type": "move", "forced": false, "skip_after_action": true})
+				await _await_movement_if_needed(move_result)
+				if not is_instance_valid(unit) or not unit.is_alive():
+					_cleanup_dead_units()
+					return
 				battle_ui.set_message("%s 正在移动" % unit.get_name_text())
 				_trigger_overwatch_on_enemy_move(unit, target_cell)
 				board_controller.queue_redraw()
@@ -436,6 +475,9 @@ func _execute_ai_action(unit: BattleUnit, action: Dictionary) -> void:
 		_:
 			pass
 	if action_type == "move":
+		if not is_instance_valid(unit) or not unit.is_alive():
+			_cleanup_dead_units()
+			return
 		unit.mark_acted()
 	RuntimeLog.write_log("ai", "action resolved", {"unit": unit.get_id(), "type": action_type, "ap": unit.action_points})
 	_cleanup_dead_units()
@@ -505,7 +547,10 @@ func _run_neutral_phase_if_needed() -> void:
 		var next_cell: Vector2i = _choose_neutral_escape_step(unit, exit_tile)
 		if next_cell == unit.grid_pos:
 			continue
-		action_resolver.move_unit(unit, next_cell, {"movement_type": "escort", "forced": false, "skip_after_action": true})
+		var move_result: Dictionary = action_resolver.move_unit(unit, next_cell, {"movement_type": "escort", "forced": false, "skip_after_action": true})
+		await _await_movement_if_needed(move_result)
+		if not is_instance_valid(unit) or not unit.is_alive():
+			continue
 		moved_units.append("%s->(%d,%d)" % [unit.get_name_text(), next_cell.x, next_cell.y])
 	if not moved_units.is_empty():
 		battle_ui.set_message("平民正在撤离：%s" % ", ".join(moved_units))
@@ -698,9 +743,13 @@ func _is_battle_over() -> bool:
 
 func _end_battle(victory: bool, message: String) -> void:
 	var score_text: String = _build_battle_score(victory)
-	battle_ui.show_result(victory, message, score_text, victory and _get_next_encounter_id() != "")
-	battle_ui.set_message(("胜利" if victory else "失败") + " - " + message)
+	var next_encounter_id: String = _campaign_service.get_next_encounter_id_for_encounter(_campaign_data, current_encounter_id)
+	if victory and _progression_tracking_enabled:
+		next_encounter_id = ProfileService.advance_campaign_on_victory(current_encounter_id, CAMPAIGN_ID)
+	battle_ui.show_result(victory, message, score_text, victory and not next_encounter_id.is_empty())
+	battle_ui.set_message(Loc.tr_text("ui.battle_outcome_line") % [Loc.tr_text("ui.result_victory") if victory else Loc.tr_text("ui.result_defeat"), message])
 	RuntimeLog.write_log("battle", "battle ended", {"victory": victory, "message": message, "encounter_id": current_encounter_id})
+	emit_signal("battle_finished", victory, current_encounter_id)
 
 
 func _build_battle_score(victory: bool) -> String:
@@ -715,22 +764,17 @@ func _build_battle_score(victory: bool) -> String:
 
 
 func _get_next_encounter_id() -> String:
-	match current_encounter_id:
-		"encounter_day_01":
-			return "encounter_night_01"
-		"encounter_night_01":
-			return "encounter_day_02"
-		"encounter_day_02":
-			return "encounter_night_02"
-		_:
-			return ""
+	return _campaign_service.get_next_encounter_id_for_encounter(_campaign_data, current_encounter_id)
 
 
 func _on_turn_changed(_turn_number: int, _side: String) -> void:
 	if not battle_started:
 		return
+	var is_player_turn: bool = turn_controller.current_side == get_current_player_faction()
 	refresh_ui_state()
-	battle_ui.set_message("轮到 %s 行动" % ("人类" if turn_controller.current_side == "human" else "变异体"))
+	if _side == turn_controller.current_side:
+		battle_ui.show_turn_banner(turn_controller.turn_number, turn_controller.current_side, _build_objective_text(), is_player_turn)
+	battle_ui.set_message(Loc.tr_text("ui.turn_actor_line") % (Loc.tr_text("ui.side_human") if turn_controller.current_side == "human" else Loc.tr_text("ui.side_mutant")))
 	battle_ui.set_help_text(_build_turn_help_text(), true)
 	_check_battle_end()
 
@@ -738,12 +782,12 @@ func _on_turn_changed(_turn_number: int, _side: String) -> void:
 func _build_turn_help_text() -> String:
 	var objective_type: String = str(current_encounter.get("objective", {}).get("type", ""))
 	if objective_type == "escort_neutral_to_exit":
-		return "先让工兵封住跃袭体切线，再用盾卫卡路，给平民腾出撤离路线。"
+		return Loc.tr_text("ui.turn_help_escort")
 	if objective_type == "reach_core_with_mutant":
-		return "别正面硬换。先让跃袭体牵制后排，再用污染和突进撕开核心入口。"
+		return Loc.tr_text("ui.turn_help_core_break")
 	if turn_controller.current_side == "human":
-		return "先看敌方意图，再用前排卡路、后排集火；把敌人逼进电网、火区或路障口。"
-	return "先挂印记或铺污染，再用突进和包夹把人类推入感染连锁。"
+		return Loc.tr_text("ui.turn_help_human_default")
+	return Loc.tr_text("ui.turn_help_mutant_default")
 
 
 func _on_end_turn_requested() -> void:
@@ -755,7 +799,7 @@ func _on_end_turn_requested() -> void:
 			unit.move_points_remaining = 0
 			unit.has_moved = true
 			unit.mark_acted()
-	try_end_player_turn_if_needed()
+	await try_end_player_turn_if_needed()
 
 
 func _on_undo_requested() -> void:
@@ -768,8 +812,8 @@ func _on_redo_requested() -> void:
 
 func _on_restart_requested() -> void:
 	if current_encounter_id.is_empty():
-		battle_ui.show_result(false, "当前没有可重开的关卡")
-		battle_ui.set_message("请先从主菜单进入一个关卡")
+		battle_ui.show_result(false, Loc.tr_text("ui.no_stage_restart"))
+		battle_ui.set_message(Loc.tr_text("ui.enter_stage_first"))
 		return
 	RuntimeLog.write_log("battle", "restart requested", {"encounter_id": current_encounter_id})
 	start_battle(current_encounter_id)
@@ -787,13 +831,19 @@ func _on_back_to_menu_requested() -> void:
 func _on_next_stage_requested() -> void:
 	var next_encounter_id: String = _get_next_encounter_id()
 	if next_encounter_id.is_empty():
-		battle_ui.set_message("当前没有下一关")
+		battle_ui.set_message(Loc.tr_text("ui.no_next_stage"))
 		return
-	start_battle(next_encounter_id)
+	var started: bool = start_battle(next_encounter_id)
+	if started and _progression_tracking_enabled:
+		ProfileService.set_last_played_encounter_id(next_encounter_id)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or battle_ui.is_result_locked():
+		return
+	if battle_camera_controller.handle_input(event):
+		return
+	if is_movement_locked():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if battle_ui.is_pause_menu_open():
@@ -810,6 +860,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				battle_ui.toggle_pause_menu()
 			return
+	if event is InputEventMouseMotion:
+		if battle_ui.is_pause_menu_open():
+			return
+		input_controller.update_hover(board_controller.world_to_grid(get_global_mouse_position()))
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if battle_ui.is_pause_menu_open():
 			return
@@ -819,9 +874,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var unit: BattleUnit = get_unit_at_cell(cell)
 		if unit != null:
-			input_controller.on_unit_clicked(unit)
+			await input_controller.on_unit_clicked(unit)
 		else:
-			input_controller.on_grid_clicked(cell)
+			await input_controller.on_grid_clicked(cell)
+
+
+func _await_movement_if_needed(move_result: Dictionary) -> void:
+	var movement_tween: Variant = move_result.get("movement_tween", null)
+	if movement_tween is Tween:
+		await movement_tween.finished
 
 
 func _on_skill_selected(skill_id: String) -> void:
@@ -836,13 +897,14 @@ func _trigger_overwatch_on_enemy_move(moving_unit: BattleUnit, target_cell: Vect
 			continue
 		if not status_manager.has_status(unit, "status_overwatch_ready"):
 			continue
-		if board_controller.get_distance(unit.grid_pos, target_cell) > 4:
+		if board_controller.get_distance(unit.grid_pos, target_cell) > get_overwatch_range():
 			continue
 		status_manager.remove_status(unit, "status_overwatch_ready")
 		var damage: int = max(1, int(unit.get_attack_data().get("damage", 1)))
 		if status_manager.has_status(moving_unit, "status_tactical_mark"):
 			damage += 1
 			status_manager.remove_status(moving_unit, "status_tactical_mark")
+		unit.play_attack_feedback(board_controller.grid_to_world(moving_unit.grid_pos))
 		moving_unit.take_damage(damage)
-		battle_ui.set_message("%s 的警戒射击命中 %s，造成 %d 伤害" % [unit.get_name_text(), moving_unit.get_name_text(), damage])
+		battle_ui.set_message(Loc.tr_text("ui.overwatch_hit_line") % [Loc.get_unit_name(unit.unit_data), Loc.get_unit_name(moving_unit.unit_data), damage])
 		break

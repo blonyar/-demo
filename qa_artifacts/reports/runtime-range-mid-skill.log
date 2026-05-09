@@ -1,0 +1,28 @@
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+Vulkan 1.4.329 - Forward Mobile - Using Device #0: AMD - AMD Radeon RX 7800 XT
+
+[2026-04-12T12:21:59][logger] session started
+[2026-04-12T12:21:59][logger] session started
+[2026-04-12T12:22:00][menu] show main panel
+[2026-04-12T12:22:00][game] root ready
+[2026-04-12T12:22:00][qa] autostart encounter | {"encounter_id":"encounter_day_01","force_failure":false,"screenshot_path":"qa_artifacts/screenshots/day01-mid-skill-range.png"}
+[2026-04-12T12:22:00][game] start requested | {"encounter_id":"encounter_day_01"}
+[2026-04-12T12:22:00][battle] start battle | {"encounter_id":"encounter_day_01"}
+[2026-04-12T12:22:00][battle] encounter loaded | {"encounter_id":"encounter_day_01","map_id":"map_day_01","phase":"day"}
+[2026-04-12T12:22:00][battle] spawn unit | {"cell":[2,4],"faction":"human","unit_id":"unit_hero_day_commander"}
+[2026-04-12T12:22:00][battle] spawn unit | {"cell":[2,5],"faction":"human","unit_id":"unit_human_shield"}
+[2026-04-12T12:22:00][battle] spawn unit | {"cell":[1,5],"faction":"human","unit_id":"unit_human_archer"}
+[2026-04-12T12:22:00][battle] spawn unit | {"cell":[6,1],"faction":"mutant","unit_id":"unit_mutant_basic_day01"}
+[2026-04-12T12:22:00][battle] spawn unit | {"cell":[5,3],"faction":"mutant","unit_id":"unit_mutant_basic_day01"}
+[2026-04-12T12:22:00][battle] spawn unit | {"cell":[6,4],"faction":"mutant","unit_id":"unit_mutant_basic_day01"}
+[2026-04-12T12:22:00][battle] spawn unit | {"cell":[4,2],"faction":"mutant","unit_id":"unit_mutant_basic_day01"}
+[2026-04-12T12:22:00][turn] set phase | {"phase":"day"}
+[2026-04-12T12:22:00][battle] battle ready | {"encounter_id":"encounter_day_01","enemy_units":4,"player_units":3}
+[2026-04-12T12:22:00][turn] player turn | {"side":"human","turn":1}
+[2026-04-12T12:22:00][menu] remember encounter | {"encounter_id":"encounter_day_01"}
+[2026-04-12T12:22:00][game] start success | {"encounter_id":"encounter_day_01"}
+[2026-04-12T12:22:00][input] select unit | {"ap":2,"can_act":true,"can_move":true,"pos":[2,5],"unit":"unit_human_shield"}
+[2026-04-12T12:22:00][qa] select unit | {"unit_id":"unit_human_shield"}
+[2026-04-12T12:22:00][input] select skill | {"ap_cost":1,"ap_remaining":2,"skill_id":"skill_human_shield_bash","unit":"unit_human_shield"}
+[2026-04-12T12:22:00][qa] select skill index | {"index":0}
+[2026-04-12T12:22:01][qa] save screenshot | {"path":"qa_artifacts/screenshots/day01-mid-skill-range.png","result":0}
